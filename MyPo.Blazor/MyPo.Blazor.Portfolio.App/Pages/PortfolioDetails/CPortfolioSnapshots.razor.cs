@@ -34,12 +34,15 @@ public partial class CPortfolioSnapshots : CBase
         /// <summary>Accumulated (lifetime-to-period-end) tax.</summary>
         public decimal AccumulatedTax { get; set; }
         public decimal Buys { get; set; }
+        public decimal DivReinvest { get; set; }
         public decimal Sells { get; set; }
         /// <summary>Accumulated (lifetime-to-period-end) gross buys.</summary>
         public decimal AccumulatedBuys { get; set; }
+        /// <summary>Accumulated (lifetime-to-period-end) gross div-reinvest.</summary>
+        public decimal AccumulatedDivReinvest { get; set; }
         /// <summary>Accumulated (lifetime-to-period-end) gross sells.</summary>
         public decimal AccumulatedSells { get; set; }
-        /// <summary>Net invested capital (cost basis) = accumulated buys - accumulated sells.</summary>
+        /// <summary>Net invested capital (cost basis) = accumulated buys/div-reinvest - accumulated sells.</summary>
         public decimal CostBasis { get; set; }
         /// <summary>Share of the portfolio's total close value (%).</summary>
         public decimal Weight { get; set; }
@@ -362,8 +365,10 @@ public partial class CPortfolioSnapshots : CBase
                 AccumulatedFees = m.AccumulatedFees ?? 0m,
                 AccumulatedTax = m.AccumulatedTax ?? 0m,
                 Buys = m.Buys ?? 0m,
+                DivReinvest = m.DivReinvest ?? 0m,
                 Sells = m.Sells ?? 0m,
                 AccumulatedBuys = m.AccumulatedBuys ?? 0m,
+                AccumulatedDivReinvest = m.AccumulatedDivReinvest ?? 0m,
                 AccumulatedSells = m.AccumulatedSells ?? 0m,
                 CostBasis = m.AccumulatedCost,
                 Weight = portfolioCloseValue != 0 ? close / portfolioCloseValue * 100m : 0m,
@@ -418,13 +423,13 @@ public partial class CPortfolioSnapshots : CBase
     /// <summary>Period profit/loss: value change over the period adjusted for the period's own cash flows.</summary>
     private static decimal PeriodPnl(ReportEntityMetadata m)
         => (m.CloseValue ?? 0m) - (m.OpenValue ?? 0m)
-           - (m.Cost/* ?? 0m*/)     // Cost = buys - sells
+           - m.Cost
            + (m.Dividends ?? 0m) + (m.Distributions ?? 0m) + (m.Interest ?? 0m)
            - (m.Tax ?? 0m) - (m.Fees ?? 0m);
 
     /// <summary>Total return since inception: current value less net invested plus accumulated income and costs.</summary>
     private static decimal TotalReturn(ReportEntityMetadata m)
-        => (m.CloseValue ?? 0m) - (m.AccumulatedCost/* ?? 0m*/)     // AccumulatedCost = accumulated buys - accumulated sells
+        => (m.CloseValue ?? 0m) - m.AccumulatedCost
            + (m.AccumulatedDividends ?? 0m) + (m.AccumulatedDistributions ?? 0m) + (m.AccumulatedInterest ?? 0m)
            - (m.AccumulatedTax ?? 0m) - (m.AccumulatedFees ?? 0m);
 

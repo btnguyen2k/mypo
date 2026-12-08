@@ -201,7 +201,7 @@ public struct PnlSummaryResp
 
         foreach (var record in records.OrderBy(r => r.TxTime))
         {
-            if (record.TxType == TxSettlementEntity.TX_TYPE_BUY)
+            if (record.TxType == TxSettlementEntity.TX_TYPE_BUY || record.TxType == TxSettlementEntity.TX_TYPE_DR)
             {
                 cumulativeCapital += record.TxValue;
             }
@@ -231,7 +231,9 @@ public struct PnlSummaryResp
         decimal totalCapital = 0;
         decimal cumulativeCapital = 0;
         var recordsList = records
-            .Where(r => r.TxType == TxSettlementEntity.TX_TYPE_BUY || r.TxType == TxSettlementEntity.TX_TYPE_SELL)
+            .Where(r => r.TxType == TxSettlementEntity.TX_TYPE_BUY
+                || r.TxType == TxSettlementEntity.TX_TYPE_DR
+                || r.TxType == TxSettlementEntity.TX_TYPE_SELL)
             .OrderBy(r => r.TxTime)
             .ToList();
         var filteredList = recordsList.Append(new TxSettlementResp
@@ -255,7 +257,7 @@ public struct PnlSummaryResp
                 totalDays += daysDiff;
                 startDate = recDate;
             }
-            if (tx.TxType == TxSettlementEntity.TX_TYPE_BUY)
+            if (tx.TxType == TxSettlementEntity.TX_TYPE_BUY || tx.TxType == TxSettlementEntity.TX_TYPE_DR)
             {
                 cumulativeCapital += tx.TxValue;
             }
@@ -267,22 +269,4 @@ public struct PnlSummaryResp
         }
         return totalDays > 0 ? (totalCapital / totalDays) : 0;
     }
-
-    // public readonly PnlSummary ToModel()
-    // {
-    //     return new PnlSummary()
-    //     {
-    //         PortfolioId = this.PortfolioId,
-    //         TotalBuyValue = this.TotalBuyValue,
-    //         TotalDRValue = this.TotalDRValue,
-    //         TotalSellValue = this.TotalSellValue,
-    //         TotalDividends = this.TotalDividends,
-    //         TotalDistributions = this.TotalDistributions,
-    //         TotalTax = this.TotalTax,
-    //         TotalFees = this.TotalFees,
-    //         TotalCashIn = this.TotalCashIn,
-    //         TotalCashOut = this.TotalCashOut,
-    //         TotalInterest = this.TotalInterest,
-    //     };
-    // }
 }

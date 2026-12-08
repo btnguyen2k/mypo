@@ -128,6 +128,9 @@ public partial class MyPortfolioDetails : BasePage
             req.Metadata!.TotalBuys = TxSettlements?
                 .Where(t => t.TxType == TxSettlementEntity.TX_TYPE_BUY)
                 .Sum(t => t.TxValue) ?? 0;
+            req.Metadata!.TotalDivReinvest = TxSettlements?
+                .Where(t => t.TxType == TxSettlementEntity.TX_TYPE_DR)
+                .Sum(t => t.TxValue) ?? 0;
             req.Metadata!.TotalSells = TxSettlements?
                 .Where(t => t.TxType == TxSettlementEntity.TX_TYPE_SELL)
                 .Sum(t => t.TxValue) ?? 0;

@@ -44,6 +44,13 @@
         </td>
         <td class="text-end w-auto">
             @((DefaultMarket(p)?.CurrencySymbol??"--")+" ")
+            @(pnlSummary.TotalDRValue == 0
+                ? "--"
+                : @FormatUtils.FormatValueWithScale(pnlSummary.TotalDRValue, DefaultMarket(p)?.PriceScale??1, DefaultMarket(p)?.ValueFormat??"")
+            )
+        </td>
+        <td class="text-end w-auto">
+            @((DefaultMarket(p)?.CurrencySymbol??"--")+" ")
             @(pnlSummary.TotalSellValue == 0
                 ? "--"
                 : @FormatUtils.FormatValueWithScale(pnlSummary.TotalSellValue, DefaultMarket(p)?.PriceScale??1, DefaultMarket(p)?.ValueFormat??"")
@@ -72,7 +79,7 @@
     }
     else
     {
-        <td colspan="7" class="text-center">--</td>
+        <td colspan="8" class="text-center">--</td>
     }
     <td class="text-center w-auto">
         <NavLink class="btn btn-sm btn-outline-primary"

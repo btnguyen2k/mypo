@@ -1,8 +1,6 @@
 ﻿@using MyPo.Blazor.App.Shared
 @using MyPo.Blazor.Portfolio.App.Pages
 @using MyPo.Blazor.Portfolio.App.Pages.Widgets
-@using MyPo.Blazor.Portfolio.App.Shared
-@using MyPo.Portfolio.Shared.Identity
 @using MyPo.Portfolio.Shared.Models
 
 @inherits CBase
@@ -315,6 +313,7 @@
                                                         <th class="text-end">Fees</th>
                                                         <th class="text-end">Tax</th>
                                                         <th class="text-end">Buys</th>
+                                                        <th class="text-end">DR</th>
                                                         <th class="text-end">Sells</th>
                                                     </tr>
                                                 </thead>
@@ -327,6 +326,7 @@
                                                         <td class="text-end">@Money(row.Fees, report.Currency)</td>
                                                         <td class="text-end">@Money(row.Tax, report.Currency)</td>
                                                         <td class="text-end">@Money(row.Buys, report.Currency)</td>
+                                                        <td class="text-end">@Money(row.DivReinvest, report.Currency)</td>
                                                         <td class="text-end">@Money(row.Sells, report.Currency)</td>
                                                     </tr>
                                                     <tr>
@@ -337,6 +337,7 @@
                                                         <td class="text-end">@Money(row.AccumulatedFees, report.Currency)</td>
                                                         <td class="text-end">@Money(row.AccumulatedTax, report.Currency)</td>
                                                         <td class="text-end">@Money(row.AccumulatedBuys, report.Currency)</td>
+                                                        <td class="text-end">@Money(row.AccumulatedDivReinvest, report.Currency)</td>
                                                         <td class="text-end">@Money(row.AccumulatedSells, report.Currency)</td>
                                                     </tr>
                                                 </tbody>

@@ -20,7 +20,13 @@ public partial class Dashboard : BasePage
     ];
 
     private List<PortfolioResp> InvestmentPortfolios => [..ActivePortfolios
-        .Where(p => !(p.Metadata?.IsContainer ?? false) && (GetMarketValue(p) > 0m || (p.Metadata?.TotalBuys ?? 0m) > 0m))
+        .Where(p => !(p.Metadata?.IsContainer ?? false)
+            && (
+                GetMarketValue(p) > 0m
+                || (p.Metadata?.TotalBuys ?? 0m) > 0m
+                || (p.Metadata?.TotalDivReinvest ?? 0m) > 0m
+                )
+            )
     ];
 
     private List<CurrencySummary> CurrencySummaries => [..InvestmentPortfolios

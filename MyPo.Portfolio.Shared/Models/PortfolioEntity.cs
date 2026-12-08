@@ -72,6 +72,9 @@ public sealed class PortfolioMetadata
     [JsonPropertyName("total_buys")]
     public decimal TotalBuys { get; set; } = 0;
 
+    [JsonPropertyName("total_dr")]
+    public decimal TotalDivReinvest { get; set; } = 0;
+
     [JsonPropertyName("total_sells")]
     public decimal TotalSells { get; set; } = 0;
 
@@ -88,7 +91,7 @@ public sealed class PortfolioMetadata
     public decimal TotalIncome { get; set; } = 0;
 
     [JsonIgnore]
-    public decimal TotalInvestment => TotalBuys + TotalFees + TotalTax;
+    public decimal TotalInvestment => TotalBuys + TotalDivReinvest + TotalFees + TotalTax;
 
     [JsonIgnore]
     public decimal TotalReturn => TotalSells + TotalInterest + TotalIncome + MarketValue;

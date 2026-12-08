@@ -75,21 +75,23 @@ public sealed class ReportEntityMetadata
     [JsonPropertyName("accumulated_quantity"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public decimal? AccumulatedQuantity { get; set; }
 
-    // [JsonPropertyName("cost"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    // public decimal? Cost { get; set; }
     [JsonIgnore]
-    public decimal Cost => (Buys ?? 0m) - (Sells ?? 0m);
+    public decimal Cost => (Buys ?? 0m) + (DivReinvest ?? 0m) - (Sells ?? 0m);
 
-    // [JsonPropertyName("accumulated_cost"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    // public decimal? AccumulatedCost { get; set; }
     [JsonIgnore]
-    public decimal AccumulatedCost => (AccumulatedBuys ?? 0m) - (AccumulatedSells ?? 0m);
+    public decimal AccumulatedCost => (AccumulatedBuys ?? 0m) + (AccumulatedDivReinvest ?? 0m) - (AccumulatedSells ?? 0m);
 
     [JsonPropertyName("buys"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public decimal? Buys { get; set; }
 
     [JsonPropertyName("accumulated_buys"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public decimal? AccumulatedBuys { get; set; }
+
+    [JsonPropertyName("dr"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public decimal? DivReinvest { get; set; }
+
+    [JsonPropertyName("accumulated_dr"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public decimal? AccumulatedDivReinvest { get; set; }
 
     [JsonPropertyName("sells"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public decimal? Sells { get; set; }
@@ -149,7 +151,7 @@ public sealed class ReportEntityMetadata
     [JsonIgnore]
     public decimal Cash =>
         (Cashin ?? 0m) - (Cashout ?? 0m)
-        - (Cost/* ?? 0m*/)                                   // Cost = buys - sells
+        - Cost
         + (Dividends ?? 0m) + (Distributions ?? 0m) + (Interest ?? 0m)
         - (Tax ?? 0m) - (Fees ?? 0m);
 
@@ -157,7 +159,7 @@ public sealed class ReportEntityMetadata
     [JsonIgnore]
     public decimal AccumulatedCash =>
         (AccumulatedCashin ?? 0m) - (AccumulatedCashout ?? 0m)
-        - (AccumulatedCost/* ?? 0m*/)
+        - AccumulatedCost
         + (AccumulatedDividends ?? 0m) + (AccumulatedDistributions ?? 0m) + (AccumulatedInterest ?? 0m)
         - (AccumulatedTax ?? 0m) - (AccumulatedFees ?? 0m);
 }
