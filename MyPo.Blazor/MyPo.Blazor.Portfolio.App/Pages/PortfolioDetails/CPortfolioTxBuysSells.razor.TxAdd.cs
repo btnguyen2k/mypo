@@ -17,7 +17,6 @@ public partial class CPortfolioTxBuysSells
         {
             PortfolioId = Portfolio!.Id,
             Type = string.Empty,
-            // MarketId = string.Empty,
             Time = DateTimeOffset.Now,
             ItemType = string.Empty,
             ItemCode = string.Empty,
@@ -26,7 +25,6 @@ public partial class CPortfolioTxBuysSells
             FeeTx = 0.00m,
             FeeTax = 0.00m,
             FeeOther = 0.00m,
-            // Notes = string.Empty
             IsSettled = false,
         };
         TxTime = Tx.Time.ToString(FormatUtils.DEFAULT_DATETIME_PICKER_FORMAT);

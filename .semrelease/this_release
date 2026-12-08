@@ -1,3 +1,7 @@
-# This file has been cleaned up post-releasing version 2.4.0.
+﻿# This file has been cleaned up post-releasing version 2.4.0.
 # Generate its content quickly using the following command:
 #   git log origin..HEAD | grep "^\s" > .semrelease/this_release
+#!VERSION=2.5.0
+- feat(finhub): migrate to FinHub v0.18.0+
+- impr(ui/ux): keep only markets that are relevant for buy/sell transactions
+- feat(buys-sells): introduct DR transaction type

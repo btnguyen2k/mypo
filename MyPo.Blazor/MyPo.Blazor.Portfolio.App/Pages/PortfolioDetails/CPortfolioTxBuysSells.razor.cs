@@ -131,20 +131,24 @@ public partial class CPortfolioTxBuysSells : CBase
     }
 
     private readonly Regex regexpBuy = MyRegexBuy();
+    private readonly Regex regexpDR = MyRegexDR();
     private readonly Regex regexpSell = MyRegexSell();
 
     private void AutoGenTxNotes()
     {
-        var noteBuy = $"Bought {Tx.Quantity} {Tx.ItemCode.Trim().ToUpper()} share(s) @ {Tx.Price}.";
-        var noteSell = $"Sold {Tx.Quantity} {Tx.ItemCode.Trim().ToUpper()} share(s) @ {Tx.Price}.";
+        var itemCode = Tx.ItemCode.Trim().ToUpper();
+        var noteBuy = $"Bought {Tx.Quantity} {itemCode} share(s) @ {Tx.Price}.";
+        var noteDR = $"DR {Tx.Quantity} {itemCode} share(s) @ {Tx.Price} each.";
+        var noteSell = $"Sold {Tx.Quantity} {itemCode} share(s) @ {Tx.Price}.";
+
         var txNotes = Tx.Notes?.Trim() ?? string.Empty;
         Tx.Notes = txNotes;
 
         if (TxBuySellEntity.TxTypes.Contains(Tx.Type) && Tx.ItemType == TxBuySellEntity.ITEM_TYPE_STOCK && !string.IsNullOrWhiteSpace(Tx.ItemCode))
         {
-            if (string.IsNullOrWhiteSpace(txNotes) || regexpBuy.IsMatch(txNotes) || regexpSell.IsMatch(txNotes))
+            if (string.IsNullOrWhiteSpace(txNotes) || regexpBuy.IsMatch(txNotes) || regexpDR.IsMatch(txNotes) || regexpSell.IsMatch(txNotes))
             {
-                Tx.Notes = Tx.Type == TxBuySellEntity.TX_TYPE_BUY ? noteBuy : noteSell;
+                Tx.Notes = Tx.Type == TxBuySellEntity.TX_TYPE_BUY ? noteBuy : (Tx.Type == TxBuySellEntity.TX_TYPE_DR ? noteDR : noteSell);
             }
         }
     }
@@ -163,6 +167,10 @@ public partial class CPortfolioTxBuysSells : CBase
 
     [GeneratedRegex("Bought \\d+(.\\d+)? \\w+ share\\(s\\) @ \\d+(.\\d+)?\\.")]
     private static partial Regex MyRegexBuy();
+
+    [GeneratedRegex("DR \\d+(.\\d+)? \\w+ share\\(s\\) @ \\d+(.\\d+)?\\.")]
+    private static partial Regex MyRegexDR();
+
     [GeneratedRegex("Sold \\d+(.\\d+)? \\w+ share\\(s\\) @ \\d+(.\\d+)?\\.")]
     private static partial Regex MyRegexSell();
 }

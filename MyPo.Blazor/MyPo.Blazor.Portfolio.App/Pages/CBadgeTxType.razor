@@ -8,10 +8,11 @@
         var txt = Text?.Trim().ToUpper() ?? "-";
         return (txt) switch
         {
-            "BUY" => "bg-success text-light",
-            "SELL" => "bg-danger text-light",
-            "FEE" => "bg-warning text-dark",
-            "TAX" => "bg-info text-dark",
+            "BUY"     => "bg-success text-light",
+            "DR"      => "bg-success text-dark",
+            "SELL"    => "bg-danger text-light",
+            "FEE"     => "bg-warning text-dark",
+            "TAX"     => "bg-info text-dark",
             "CASHIN" or "INTEREST" => "bg-primary",
             "CASHOUT" => "bg-secondary",
             _ => "bg-dark text-light",
