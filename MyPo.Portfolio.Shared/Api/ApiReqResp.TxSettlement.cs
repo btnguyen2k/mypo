@@ -102,6 +102,7 @@ public struct PnlSummaryResp
         {
             PortfolioId = pnl.PortfolioId,
             TotalBuyValue = pnl.TotalBuyValue,
+            TotalDRValue = pnl.TotalDRValue,
             TotalSellValue = pnl.TotalSellValue,
             TotalDividends = pnl.TotalDividends,
             TotalDistributions = pnl.TotalDistributions,
@@ -118,6 +119,9 @@ public struct PnlSummaryResp
 
     [JsonPropertyName("total_buy_value")]
     public decimal TotalBuyValue { get; set; }
+
+    [JsonPropertyName("total_dr_value")]
+    public decimal TotalDRValue { get; set; }
 
     [JsonPropertyName("total_sell_value")]
     public decimal TotalSellValue { get; set; }
@@ -146,7 +150,7 @@ public struct PnlSummaryResp
     [JsonIgnore]
     public readonly decimal TotalMoneyIn => TotalSellValue + TotalCashIn + TotalDividends + TotalDistributions + TotalInterest;
     [JsonIgnore]
-    public readonly decimal TotalMoneyOut => TotalBuyValue + TotalCashOut + TotalTax + TotalFees;
+    public readonly decimal TotalMoneyOut => TotalBuyValue + TotalDRValue + TotalCashOut + TotalTax + TotalFees;
     [JsonIgnore]
     public readonly decimal ClosingBalance => TotalMoneyIn - TotalMoneyOut;
 
@@ -157,7 +161,7 @@ public struct PnlSummaryResp
     [JsonIgnore]
     public readonly decimal TotalCosts => TotalTax + TotalFees;
     [JsonIgnore]
-    public readonly decimal RealizedCapitalGains => TotalSellValue - TotalBuyValue;
+    public readonly decimal RealizedCapitalGains => TotalSellValue - TotalBuyValue - TotalDRValue;
     [JsonIgnore]
     public readonly decimal GrossReturns => TotalIncome + RealizedCapitalGains;
     [JsonIgnore]
@@ -166,10 +170,10 @@ public struct PnlSummaryResp
     public readonly decimal NetPnL => NetReturns;
     public readonly decimal UnSetledPnL(decimal marketValue) => NetPnL + marketValue;
     [JsonIgnore]
-    public readonly decimal ROIvsTotalBuy => TotalBuyValue > 0 ? (NetPnL / TotalBuyValue * 100) : 0;
+    public readonly decimal ROIvsTotalBuy => (TotalBuyValue + TotalDRValue) > 0 ? (NetPnL / (TotalBuyValue + TotalDRValue) * 100) : 0;
     public readonly decimal UnsettledROIvsTotalBuy(decimal unsettledPnL)
     {
-        return TotalBuyValue > 0 ? (unsettledPnL / TotalBuyValue * 100) : 0;
+        return (TotalBuyValue + TotalDRValue) > 0 ? (unsettledPnL / (TotalBuyValue + TotalDRValue) * 100) : 0;
     }
 
     public readonly decimal UnsettledROIvsPeakCapital(decimal unsettledPnL, IEnumerable<TxSettlementResp> records)
@@ -264,20 +268,21 @@ public struct PnlSummaryResp
         return totalDays > 0 ? (totalCapital / totalDays) : 0;
     }
 
-    public readonly PnlSummary ToModel()
-    {
-        return new PnlSummary()
-        {
-            PortfolioId = this.PortfolioId,
-            TotalBuyValue = this.TotalBuyValue,
-            TotalSellValue = this.TotalSellValue,
-            TotalDividends = this.TotalDividends,
-            TotalDistributions = this.TotalDistributions,
-            TotalTax = this.TotalTax,
-            TotalFees = this.TotalFees,
-            TotalCashIn = this.TotalCashIn,
-            TotalCashOut = this.TotalCashOut,
-            TotalInterest = this.TotalInterest,
-        };
-    }
+    // public readonly PnlSummary ToModel()
+    // {
+    //     return new PnlSummary()
+    //     {
+    //         PortfolioId = this.PortfolioId,
+    //         TotalBuyValue = this.TotalBuyValue,
+    //         TotalDRValue = this.TotalDRValue,
+    //         TotalSellValue = this.TotalSellValue,
+    //         TotalDividends = this.TotalDividends,
+    //         TotalDistributions = this.TotalDistributions,
+    //         TotalTax = this.TotalTax,
+    //         TotalFees = this.TotalFees,
+    //         TotalCashIn = this.TotalCashIn,
+    //         TotalCashOut = this.TotalCashOut,
+    //         TotalInterest = this.TotalInterest,
+    //     };
+    // }
 }

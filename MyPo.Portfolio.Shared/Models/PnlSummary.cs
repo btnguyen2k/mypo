@@ -8,6 +8,8 @@ public sealed class PnlSummary
         PortfolioId = portfolioId,
         TotalBuyValue = 0.0m,
         TotalBuyQuantity = 0.0m,
+        TotalDRValue = 0.0m,
+        TotalDRQuantity = 0.0m,
         TotalSellValue = 0.0m,
         TotalSellQuantity = 0.0m,
         TotalDividends = 0.0m,
@@ -24,6 +26,8 @@ public sealed class PnlSummary
     public string? RefItemCode { get; set; }
     public decimal TotalBuyValue { get; set; } = 0.0m;
     public decimal TotalBuyQuantity { get; set; } = 0.0m;
+    public decimal TotalDRValue { get; set; } = 0.0m;
+    public decimal TotalDRQuantity { get; set; } = 0.0m;
     public decimal TotalSellValue { get; set; } = 0.0m;
     public decimal TotalSellQuantity { get; set; } = 0.0m;
     public decimal TotalDividends { get; set; } = 0.0m;

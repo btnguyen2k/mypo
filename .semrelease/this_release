@@ -5,4 +5,3 @@
 - feat(finhub): migrate to FinHub v0.18.0+
 - impr(ui/ux): keep only markets that are relevant for buy/sell transactions
 - feat(buys-sells): introduce DR transaction type
-- feat(settlement): update DR transaction type

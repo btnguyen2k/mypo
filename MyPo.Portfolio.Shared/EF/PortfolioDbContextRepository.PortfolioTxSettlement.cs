@@ -42,7 +42,7 @@ public sealed partial class PortfolioDbContextRepository
     /// <inheritdoc />
     public async ValueTask<PnlSummary> GetPnlSummaryForPortfolioAsync(string portfolioId, CancellationToken cancellationToken = default)
     {
-        var roiSummary = PnlSummary.New(portfolioId);
+        var pnlSummary = PnlSummary.New(portfolioId);
         var rows = await TxSettlementStore.AsNoTracking()
             .Where(rr => rr.PortfolioId == portfolioId)
             .Where(rr => rr.Status != TxSettlementEntity.STATUS_ARCHIVED)
@@ -55,10 +55,10 @@ public sealed partial class PortfolioDbContextRepository
             .ToListAsync(cancellationToken);
         foreach (var row in rows)
         {
-            ApplyTxTypeValue(roiSummary, row.TxType, row.TotalValue);
+            ApplyTxTypeValue(pnlSummary, row.TxType, row.TotalValue);
         }
 
-        return roiSummary;
+        return pnlSummary;
     }
 
     /// <inheritdoc />
@@ -161,6 +161,10 @@ public sealed partial class PortfolioDbContextRepository
             case TxSettlementEntity.TX_TYPE_BUY:
                 summary.TotalBuyValue += value;
                 summary.TotalBuyQuantity += quantity;
+                break;
+            case TxSettlementEntity.TX_TYPE_DR:
+                summary.TotalDRValue += value;
+                summary.TotalDRQuantity += quantity;
                 break;
             case TxSettlementEntity.TX_TYPE_SELL:
                 summary.TotalSellValue += value;
