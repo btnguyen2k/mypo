@@ -19,6 +19,21 @@ public partial class CPortfolioTxSettled : CBase
 
     [Parameter]
     public IEnumerable<MarketDefResp>? Markets { get; set; }
+    private IEnumerable<MarketDefResp> AdaptiveMarkets => Markets?.Where(m =>
+    {
+        return Tx.TxType switch
+        {
+            TxSettlementEntity.TX_TYPE_CASHIN
+                or TxSettlementEntity.TX_TYPE_CASHOUT => m.Code.StartsWith('*'),
+            TxSettlementEntity.TX_TYPE_INTEREST => m.Code.StartsWith('*'),
+            TxSettlementEntity.TX_TYPE_DISTRIBUTION
+                or TxSettlementEntity.TX_TYPE_DIVIDEND => !m.Code.StartsWith('*'),
+            TxSettlementEntity.TX_TYPE_BUY
+                or TxSettlementEntity.TX_TYPE_DR
+                or TxSettlementEntity.TX_TYPE_SELL => !m.Code.StartsWith('*'),
+            _ => true,
+        };
+    }) ?? [];
 
     private CreateOrUpdateTxSettlementReq Tx = default!;
     private string TxTime { get; set; } = string.Empty;

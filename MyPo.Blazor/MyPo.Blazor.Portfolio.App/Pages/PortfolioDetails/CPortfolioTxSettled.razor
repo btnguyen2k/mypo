@@ -108,7 +108,7 @@
                         <div class="form-floating">
                             <select class="form-select" id="recMarket" aria-label="Market" @bind="Tx.RefMarketId">
                                 <option></option>
-                                @foreach (var m in Markets ?? [])
+                                @foreach (var m in AdaptiveMarkets)
                                 {
                                     <option value="@m.Id">@m.Code (@m.Name - @m.Country)</option>
                                 }
