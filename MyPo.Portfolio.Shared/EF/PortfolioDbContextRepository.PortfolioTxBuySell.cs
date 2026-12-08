@@ -140,11 +140,12 @@ public sealed partial class PortfolioDbContextRepository
             RefItemType = txBuySell.ItemType,
             RefItemCode = txBuySell.ItemCode,
             RefMarketId = txBuySell.MarketId,
-            TxDesc = txType == TxBuySellEntity.TX_TYPE_SELL
-                ? $"Sold {txBuySell.Quantity} of {txBuySell.ItemType}/{txBuySell.ItemCode}/{market.Code}-{market.Country} @ {txBuySell.Price}"
-                : txType == TxBuySellEntity.TX_TYPE_DR
-                    ? $"DR {txBuySell.Quantity} of {txBuySell.ItemType}/{txBuySell.ItemCode}/{market.Code}-{market.Country} @ {txBuySell.Price}"
-                    : $"Bought {txBuySell.Quantity} of {txBuySell.ItemType}/{txBuySell.ItemCode}/{market.Code}-{market.Country} @ {txBuySell.Price}",
+            TxDesc = $"{txType} {txBuySell.Quantity} of {txBuySell.ItemType}/{txBuySell.ItemCode}/{market.Code}-{market.Country} @ {txBuySell.Price}",
+            // TxDesc = txType == TxBuySellEntity.TX_TYPE_SELL
+            //     ? $"Sold {txBuySell.Quantity} of {txBuySell.ItemType}/{txBuySell.ItemCode}/{market.Code}-{market.Country} @ {txBuySell.Price}"
+            //     : txType == TxBuySellEntity.TX_TYPE_DR
+            //         ? $"DR {txBuySell.Quantity} of {txBuySell.ItemType}/{txBuySell.ItemCode}/{market.Code}-{market.Country} @ {txBuySell.Price}"
+            //         : $"Bought {txBuySell.Quantity} of {txBuySell.ItemType}/{txBuySell.ItemCode}/{market.Code}-{market.Country} @ {txBuySell.Price}",
         };
         _ = await CreateTxSettlementAsync(txSettlement, cancellationToken)
             ?? throw new InvalidOperationException($"SettleTx - (Tx: {txBuySell.Id}) Failed to create Settlement record.");
@@ -162,7 +163,7 @@ public sealed partial class PortfolioDbContextRepository
                 RefItemType = txBuySell.ItemType,
                 RefItemCode = txBuySell.ItemCode,
                 RefMarketId = txBuySell.MarketId,
-                TxDesc = $"Tax for {txType} {txBuySell.Quantity} of {txBuySell.ItemType}/{txBuySell.ItemCode}/{market!.Code}-{market.Country} @ {txBuySell.Price}",
+                TxDesc = $"Tax - {txType} {txBuySell.Quantity} of {txBuySell.ItemType}/{txBuySell.ItemCode}/{market!.Code}-{market.Country} @ {txBuySell.Price}",
             };
             _ = await CreateTxSettlementAsync(taxTxSettlement, cancellationToken)
                 ?? throw new InvalidOperationException($"SettleTx - (Tx: {txBuySell.Id}) Failed to create Settlement record.");
@@ -181,7 +182,7 @@ public sealed partial class PortfolioDbContextRepository
                 RefItemType = txBuySell.ItemType,
                 RefItemCode = txBuySell.ItemCode,
                 RefMarketId = txBuySell.MarketId,
-                TxDesc = $"Fee for {txType} {txBuySell.Quantity} of {txBuySell.ItemType}/{txBuySell.ItemCode}/{market!.Code}-{market.Country} @ {txBuySell.Price}",
+                TxDesc = $"Fee - {txType} {txBuySell.Quantity} of {txBuySell.ItemType}/{txBuySell.ItemCode}/{market!.Code}-{market.Country} @ {txBuySell.Price}",
             };
             _ = await CreateTxSettlementAsync(feeTxSettlement, cancellationToken)
                 ?? throw new InvalidOperationException($"SettleTx - (Tx: {txBuySell.Id}) Failed to create Settlement record.");
