@@ -12,6 +12,7 @@ public sealed class TxSettlementEntity : Entity<string>
     public const string TX_TYPE_FEE = "FEE";
     public const string TX_TYPE_TAX = "TAX";
     public const string TX_TYPE_BUY = "BUY";
+    public const string TX_TYPE_DR = "DR";
     public const string TX_TYPE_SELL = "SELL";
 
     public static readonly ISet<string> TxTypes = new HashSet<string>
@@ -24,6 +25,7 @@ public sealed class TxSettlementEntity : Entity<string>
         TX_TYPE_FEE,
         TX_TYPE_TAX,
         TX_TYPE_BUY,
+        TX_TYPE_DR,
         TX_TYPE_SELL,
     };
 

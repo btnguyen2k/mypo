@@ -58,11 +58,12 @@ public sealed partial class PortfolioDbContextRepository
     /// <exception cref="InvalidOperationException"></exception>
     private async Task SettleTxUpdateAssetAsync(TxBuySellEntity tx, CancellationToken cancellationToken = default)
     {
-        // only accept transaction type of SELL or BUY
-        if (!tx.Type.Equals(TxBuySellEntity.TX_TYPE_BUY, StringComparison.OrdinalIgnoreCase)
-            && !tx.Type.Equals(TxBuySellEntity.TX_TYPE_SELL, StringComparison.OrdinalIgnoreCase))
+        var txType = tx.Type.Trim().ToUpper();
+
+        // only accept transaction type of SELL or BUY/DR
+        if (txType != TxBuySellEntity.TX_TYPE_BUY && txType != TxBuySellEntity.TX_TYPE_DR && txType != TxBuySellEntity.TX_TYPE_SELL)
         {
-            throw new InvalidOperationException($"SettleTx - (Tx: {tx.Id}) Only buy/sell transactions can update assets.");
+            throw new InvalidOperationException($"SettleTx - (Tx: {tx.Id}) Only buy/dr/sell transactions can update assets.");
         }
 
         // get existing owning asset, create if not exist
@@ -70,11 +71,11 @@ public sealed partial class PortfolioDbContextRepository
         if (existingAsset == null)
         {
             logger?.LogInformation("SettleTx - (Tx: {txid}) No existing asset {portfolioId}: {itemType}/{itemCode}/{marketId} found for the transaction. Creating new asset record.",
-                tx.Id.Replace(Environment.NewLine, ""),
-                tx.PortfolioId.Replace(Environment.NewLine, ""),
-                tx.ItemType.Replace(Environment.NewLine, ""),
-                tx.ItemCode.Replace(Environment.NewLine, ""),
-                tx.MarketId?.Replace(Environment.NewLine, "") ?? ""
+                tx.Id.Replace(Environment.NewLine, "", StringComparison.OrdinalIgnoreCase),
+                tx.PortfolioId.Replace(Environment.NewLine, "", StringComparison.OrdinalIgnoreCase),
+                tx.ItemType.Replace(Environment.NewLine, "", StringComparison.OrdinalIgnoreCase),
+                tx.ItemCode.Replace(Environment.NewLine, "", StringComparison.OrdinalIgnoreCase),
+                tx.MarketId?.Replace(Environment.NewLine, "", StringComparison.OrdinalIgnoreCase) ?? ""
             );
             existingAsset = await CreateAssetAsync(new()
             {
@@ -84,13 +85,8 @@ public sealed partial class PortfolioDbContextRepository
                 MarketId = tx.MarketId,
                 Quantity = 0.0m,
                 AveragePrice = 0.0m,
-            }, cancellationToken);
-            if (existingAsset == null)
-            {
-                throw new InvalidOperationException($"SettleTx - (Tx: {tx.Id}) Failed to create owning asset.");
-            }
+            }, cancellationToken) ?? throw new InvalidOperationException($"SettleTx - (Tx: {tx.Id}) Failed to create owning asset.");
         }
-        var txType = tx.Type.Trim().ToUpper();
 
         // validate quantity for sell transaction
         if (txType.Equals(TxBuySellEntity.TX_TYPE_SELL, StringComparison.OrdinalIgnoreCase) && existingAsset.Quantity < tx.Quantity)
@@ -99,10 +95,10 @@ public sealed partial class PortfolioDbContextRepository
         }
 
         // update owning asset
-        var newQuantity = existingAsset.Quantity + (txType.Equals(TxBuySellEntity.TX_TYPE_BUY, StringComparison.OrdinalIgnoreCase) ? tx.Quantity : -tx.Quantity);
-        if (tx.Type.Equals(TxBuySellEntity.TX_TYPE_BUY, StringComparison.OrdinalIgnoreCase))
+        var newQuantity = existingAsset.Quantity + (txType == TxBuySellEntity.TX_TYPE_BUY || txType == TxBuySellEntity.TX_TYPE_DR ? tx.Quantity : -tx.Quantity);
+        if (txType == TxBuySellEntity.TX_TYPE_BUY || txType == TxBuySellEntity.TX_TYPE_DR)
         {
-            // update owning asset average price for buy transaction
+            // update owning asset average price for buy/dr transaction
             var assetTotalCost = existingAsset.AveragePrice * existingAsset.Quantity;
             var txBaseCost = tx.Price * tx.Quantity;
             var newTotalCost = assetTotalCost + txBaseCost + tx.TotalFee;
@@ -122,7 +118,8 @@ public sealed partial class PortfolioDbContextRepository
         if (!portfolio.Currency.Equals(market.Currency, StringComparison.OrdinalIgnoreCase))
         {
             // ignore Settlement record if market currency is different from portfolio currency
-            logger?.LogWarning("SettleTx - (Tx: {txid}) Market currency ({marketCurrency}) is different from portfolio currency ({portfolioCurrency}). Skipping Settlement record creation.",
+            logger?.LogWarning(
+                "SettleTx - (Tx: {txid}) Market currency ({marketCurrency}) is different from portfolio currency ({portfolioCurrency}). Skipping Settlement record creation.",
                 txBuySell.Id, market.Currency, portfolio.Currency);
             return;
         }
@@ -132,7 +129,11 @@ public sealed partial class PortfolioDbContextRepository
         {
             PortfolioId = txBuySell.PortfolioId,
             Status = TxSettlementEntity.STATUS_FINAL,
-            TxType = txType == TxBuySellEntity.TX_TYPE_SELL ? TxSettlementEntity.TX_TYPE_SELL : TxSettlementEntity.TX_TYPE_BUY,
+            TxType = txType == TxBuySellEntity.TX_TYPE_SELL
+                ? TxSettlementEntity.TX_TYPE_SELL
+                : txType == TxBuySellEntity.TX_TYPE_DR
+                    ? TxSettlementEntity.TX_TYPE_DR
+                    : TxSettlementEntity.TX_TYPE_BUY,
             TxTime = txBuySell.Time,
             TxValue = txBuySell.Price * txBuySell.Quantity,
             RefTxId = txBuySell.Id,
@@ -141,7 +142,9 @@ public sealed partial class PortfolioDbContextRepository
             RefMarketId = txBuySell.MarketId,
             TxDesc = txType == TxBuySellEntity.TX_TYPE_SELL
                 ? $"Sold {txBuySell.Quantity} of {txBuySell.ItemType}/{txBuySell.ItemCode}/{market.Code}-{market.Country} @ {txBuySell.Price}"
-                : $"Bought {txBuySell.Quantity} of {txBuySell.ItemType}/{txBuySell.ItemCode}/{market.Code}-{market.Country} @ {txBuySell.Price}",
+                : txType == TxBuySellEntity.TX_TYPE_DR
+                    ? $"DR {txBuySell.Quantity} of {txBuySell.ItemType}/{txBuySell.ItemCode}/{market.Code}-{market.Country} @ {txBuySell.Price}"
+                    : $"Bought {txBuySell.Quantity} of {txBuySell.ItemType}/{txBuySell.ItemCode}/{market.Code}-{market.Country} @ {txBuySell.Price}",
         };
         _ = await CreateTxSettlementAsync(txSettlement, cancellationToken)
             ?? throw new InvalidOperationException($"SettleTx - (Tx: {txBuySell.Id}) Failed to create Settlement record.");
@@ -189,9 +192,9 @@ public sealed partial class PortfolioDbContextRepository
     public async ValueTask<TxBuySellEntity?> SettleTxBuySellAsync(TxBuySellEntity tx, MarketDef? market, CancellationToken cancellationToken = default)
     {
         var txType = tx.Type.Trim().ToUpper();
-        if (txType != TxBuySellEntity.TX_TYPE_BUY && txType != TxBuySellEntity.TX_TYPE_SELL)
+        if (txType != TxBuySellEntity.TX_TYPE_BUY && txType != TxBuySellEntity.TX_TYPE_DR && txType != TxBuySellEntity.TX_TYPE_SELL)
         {
-            throw new InvalidOperationException($"SettleTx - (Tx: {tx.Id}) Only buy/sell transactions can be settled.");
+            throw new InvalidOperationException($"SettleTx - (Tx: {tx.Id}) Only buy/dr/sell transactions can be settled.");
         }
         var portfolio = await GetPortfolioByIdAsync(tx.PortfolioId, cancellationToken)
             ?? throw new InvalidOperationException($"SettleTx - (Tx: {tx.Id}) Portfolio {tx.PortfolioId} not found.");
