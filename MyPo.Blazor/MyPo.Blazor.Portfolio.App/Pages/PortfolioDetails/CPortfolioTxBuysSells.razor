@@ -169,13 +169,13 @@
                         </div>
                         <div class="col-3">
                             <div class="form-floating">
-                                <input type="number" min="0.00" step="0.01" class="form-control" id="txPrice" aria-label="Price" value="@Tx.Price" disabled />
+                                <input type="number" class="form-control" id="txPrice" aria-label="Price" value="@FormatUtils.FormatValueWithScale(Tx.Price, 1, "N6")" disabled />
                                 <label for="txPrice">Price (*):</label>
                             </div>
                         </div>
                         <div class="col-3">
                             <div class="form-floating">
-                                <input type="number" min="0" step="1" class="form-control" id="txQuantity" aria-label="Quantity" value="@Tx.Quantity" disabled />
+                                <input type="number" class="form-control" id="txQuantity" aria-label="Quantity" value="@FormatUtils.FormatValueWithScale(Tx.Quantity, 1, "N6")" disabled />
                                 <label for="txQuantity">Quantity (*):</label>
                             </div>
                         </div>
@@ -183,19 +183,19 @@
                     <div class="row mb-3 align-items-center">
                         <div class="col-4">
                             <div class="form-floating">
-                                <input type="number" min="0.00" step="0.01" class="form-control" id="txFeeTx" aria-label="Transaction Fee" value="@Tx.FeeTx" disabled />
+                                <input type="number" class="form-control" id="txFeeTx" aria-label="Transaction Fee" value="@FormatUtils.FormatValueWithScale(Tx.FeeTx??0, 1, "N6")" disabled />
                                 <label for="txFeeTx">Transaction Fee:</label>
                             </div>
                         </div>
                         <div class="col-4">
                             <div class="form-floating">
-                                <input type="number" min="0.00" step="0.01" class="form-control" id="txFeeTax" aria-label="Tax" value="@Tx.FeeTax" disabled />
+                                <input type="number" class="form-control" id="txFeeTax" aria-label="Tax" value="@FormatUtils.FormatValueWithScale(Tx.FeeTax??0, 1, "N6")" disabled />
                                 <label for="txFeeTax">Tax:</label>
                             </div>
                         </div>
                         <div class="col-4">
                             <div class="form-floating">
-                                <input type="number" min="0.00" step="0.01" class="form-control" id="txFeeOther" aria-label="Tax" value="@Tx.FeeOther" disabled />
+                                <input type="number" class="form-control" id="txFeeOther" aria-label="Tax" value="@FormatUtils.FormatValueWithScale(Tx.FeeOther??0, 1, "N6")" disabled />
                                 <label for="txFeeOther">Other Fee:</label>
                             </div>
                         </div>
@@ -210,11 +210,13 @@
                     </div>
                 </form>
                 <span class="small text-muted">
-                    Tx value: @(FormatUtils.FormatValueWithScale(Tx.Quantity*Tx.Price, Market?.PriceScale??1))
+                    Tx value: @(FormatUtils.FormatValueWithScale(Tx.TxValue, Market?.PriceScale??1))
                     /
-                    Total fee: @(FormatUtils.FormatValueWithScale(Tx.FeeTx??0+Tx.FeeTax??0+Tx.FeeOther??0, Market?.PriceScale??1))
+                    Fee+Tax: @(FormatUtils.FormatValueWithScale(Tx.TotalFees, Market?.PriceScale??1))
                     /
-                    Total Cost: @(FormatUtils.FormatValueWithScale(Tx.Quantity*Tx.Price+Tx.FeeTx??0+Tx.FeeTax??0+Tx.FeeOther??0, Market?.PriceScale??1))
+                </span>
+                <span class="small @(Tx.Type==TxBuySellEntity.TX_TYPE_SELL?"text-danger":"text-success")">
+                    Total: @(FormatUtils.FormatValueWithScale(Tx.TxTotal, Market?.PriceScale??1))
                 </span>
             }
         </div>
@@ -240,8 +242,9 @@
                     <div class="col-4">
                         <div class="form-floating">
                             <select class="form-select" id="txType" aria-label="Buy/Sell" @bind="Tx.Type" disabled="@Tx.IsSettled" @bind:after="AutoGenTxNotes">
-                                <option value="BUY">BUY</option>
-                                <option value="SELL">SELL</option>
+                                <option value="BUY" >🛒BUY</option>
+                                <option value="DR"  >💰DR (Div-Reinvest)</option>
+                                <option value="SELL">📤SELL</option>
                             </select>
                             <label for="txType">Buy/Sell (*):</label>
                         </div>
@@ -328,9 +331,11 @@
             <span class="small text-muted">
                 Tx value: @(FormatUtils.FormatValueWithScale(Tx.TxValue, Market?.PriceScale??1))
                 /
-                Total fee+tax: @(FormatUtils.FormatValueWithScale(Tx.TotalFees, Market?.PriceScale??1))
+                Fee+Tax: @(FormatUtils.FormatValueWithScale(Tx.TotalFees, Market?.PriceScale??1))
                 /
-                Total value: @(FormatUtils.FormatValueWithScale(Tx.TxValue+(Tx.Type==TxBuySellEntity.TX_TYPE_BUY?Tx.TotalFees:-Tx.TotalFees), Market?.PriceScale??1))
+            </span>
+            <span class="small @(Tx.Type==TxBuySellEntity.TX_TYPE_SELL?"text-danger":"text-success")">
+                Total: @(FormatUtils.FormatValueWithScale(Tx.TxTotal, Market?.PriceScale??1))
             </span>
         </div>
         <div class="card-footer">
@@ -443,9 +448,11 @@
             <span class="small text-muted">
                 Tx value: @(FormatUtils.FormatValueWithScale(Tx.TxValue, Market?.PriceScale??1))
                 /
-                Total fee+tax: @(FormatUtils.FormatValueWithScale(Tx.TotalFees, Market?.PriceScale??1))
+                Fee+Tax: @(FormatUtils.FormatValueWithScale(Tx.TotalFees, Market?.PriceScale??1))
                 /
-                Total value: @(FormatUtils.FormatValueWithScale(Tx.TxValue+(Tx.Type==TxBuySellEntity.TX_TYPE_BUY?Tx.TotalFees:-Tx.TotalFees), Market?.PriceScale??1))
+            </span>
+            <span class="small @(Tx.Type==TxBuySellEntity.TX_TYPE_SELL?"text-danger":"text-success")">
+                Total: @(FormatUtils.FormatValueWithScale(Tx.TxTotal, Market?.PriceScale??1))
             </span>
         </div>
         <div class="card-footer">

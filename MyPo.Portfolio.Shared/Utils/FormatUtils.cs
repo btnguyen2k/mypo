@@ -90,15 +90,15 @@ public static partial class FormatUtils
         if (scale <= 0) scale = 1;
         if (scale >= 1000)
         {
-            return value.ToString(!string.IsNullOrEmpty(format) ? format : "N1", CultureInfo.CurrentCulture);
+            return value.ToString(!string.IsNullOrEmpty(format) ? format : "N0", CultureInfo.CurrentCulture);
         }
         if (scale >= 100)
         {
-            return value.ToString(!string.IsNullOrEmpty(format) ? format : "N2", CultureInfo.CurrentCulture);
+            return value.ToString(!string.IsNullOrEmpty(format) ? format : "N1", CultureInfo.CurrentCulture);
         }
-        if (scale > 1)
+        if (scale >= 10)
         {
-            return value.ToString(!string.IsNullOrEmpty(format) ? format : "N3", CultureInfo.CurrentCulture);
+            return value.ToString(!string.IsNullOrEmpty(format) ? format : "N2", CultureInfo.CurrentCulture);
         }
         return value.ToString(!string.IsNullOrEmpty(format) ? format : "N4", CultureInfo.CurrentCulture);
     }

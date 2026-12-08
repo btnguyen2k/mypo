@@ -52,6 +52,9 @@ public struct CreateOrUpdateTxBuySellReq
 
     [JsonIgnore]
     public readonly decimal TotalFees => (FeeTx ?? 0) + (FeeTax ?? 0) + (FeeOther ?? 0);
+
+    [JsonIgnore]
+    public readonly decimal TxTotal => TxValue + (Type == TxBuySellEntity.TX_TYPE_SELL ? -TotalFees : TotalFees);
 }
 
 public struct TxBuySellResp
