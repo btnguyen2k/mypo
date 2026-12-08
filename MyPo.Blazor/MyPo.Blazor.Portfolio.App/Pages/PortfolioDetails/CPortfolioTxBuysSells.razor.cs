@@ -19,7 +19,8 @@ public partial class CPortfolioTxBuysSells : CBase
 
     [Parameter]
     public IEnumerable<MarketDefResp>? Markets { get; set; }
-    private MarketDefResp? Market => Markets?.FirstOrDefault(m => m.Id == Tx.MarketId);
+    private IEnumerable<MarketDefResp> BuySellMarkets => Markets?.Where(m => !m.Code.StartsWith("*")) ?? [];
+    private MarketDefResp? Market => BuySellMarkets.FirstOrDefault(m => m.Id == Tx.MarketId);
 
     [Parameter]
     public PortfolioResp? Portfolio { get; set; }

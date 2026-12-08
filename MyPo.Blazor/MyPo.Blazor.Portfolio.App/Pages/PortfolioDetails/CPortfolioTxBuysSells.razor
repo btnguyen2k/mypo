@@ -345,7 +345,7 @@
     </div>
 </CModal>
 
-<CModal @ref="@ModalDialogAddTx" title="Record A New Transaction" centered="false" type="primary" size="extra-large">
+<CModal @ref="@ModalDialogAddTx" title="Record New Buy/Sell Transaction" centered="false" type="primary" size="extra-large">
     <div class="card">
         <div class="card-body">
             <CAlert @ref="@ModalDialogAddTx.Alert" />
@@ -355,6 +355,7 @@
                         <div class="form-floating">
                             <select class="form-select" id="txType" aria-label="Buy/Sell" @bind="Tx.Type" @bind:after="AutoGenTxNotes">
                                 <option value="BUY">BUY</option>
+                                <option value="DR">DR (Div-Reinvest)</option>
                                 <option value="SELL">SELL</option>
                             </select>
                             <label for="txType">Buy/Sell (*):</label>
@@ -364,7 +365,7 @@
                         <div class="form-floating">
                             <select class="form-select" id="txMarket" aria-label="Market" @bind="Tx.MarketId">
                                 <option value=""></option>
-                                @foreach (var m in Markets ?? [])
+                                @foreach (var m in BuySellMarkets)
                                 {
                                     <option value="@m.Id">@m.Code (@m.Name - @m.Country)</option>
                                 }
