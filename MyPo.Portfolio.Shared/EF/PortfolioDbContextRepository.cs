@@ -34,12 +34,15 @@ public sealed partial class PortfolioDbContextRepository : DbContext, IPortfolio
     {
         base.OnModelCreating(modelBuilder);
         new PortfolioEntityTypeConfiguration().Configure(modelBuilder.Entity<PortfolioEntity>());
-        new PortfolioPlanEntityTypeConfiguration().Configure(modelBuilder.Entity<PortfolioPlanEntity>());
         new TxBuySellEntityTypeConfiguration().Configure(modelBuilder.Entity<TxBuySellEntity>());
         new AssetEntityTypeConfiguration().Configure(modelBuilder.Entity<AssetEntity>());
         new TxSettlementEntityTypeConfiguration().Configure(modelBuilder.Entity<TxSettlementEntity>());
-        new SymbolAnalysisEntityTypeConfiguration().Configure(modelBuilder.Entity<SymbolAnalysisEntity>());
+        new CorpActionEntityTypeConfiguration().Configure(modelBuilder.Entity<CorpActionEntity>());
+
+        new PortfolioPlanEntityTypeConfiguration().Configure(modelBuilder.Entity<PortfolioPlanEntity>());
+
         new CheckpointEntityTypeConfiguration().Configure(modelBuilder.Entity<CheckpointEntity>());
+        new SymbolAnalysisEntityTypeConfiguration().Configure(modelBuilder.Entity<SymbolAnalysisEntity>());
         new MarketEventEntityTypeConfiguration().Configure(modelBuilder.Entity<MarketEventEntity>());
         new ReportEntityTypeConfiguration().Configure(modelBuilder.Entity<ReportEntity>());
     }

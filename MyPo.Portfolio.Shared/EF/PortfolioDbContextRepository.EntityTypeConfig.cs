@@ -178,6 +178,51 @@ sealed class TxSettlementEntityTypeConfiguration : GenericEntityTypeConfiguratio
     }
 }
 
+sealed class CorpActionEntityTypeConfiguration : GenericEntityTypeConfiguration<CorpActionEntity, string>
+{
+    public override void Configure(EntityTypeBuilder<CorpActionEntity> builder)
+    {
+        base.Configure(builder);
+        builder.ToTable($"{Globals.TABLE_PREFIX}corp_actions"); // change table name if needed
+        builder.Property(e => e.Id).HasColumnName("action_id");
+        builder.Property(e => e.PortfolioId).HasColumnName("portfolio_id");
+        builder.Property(e => e.ActionType).HasColumnName("action_type");
+        builder.Property(e => e.ActionTime).HasColumnName("action_time");
+        builder.Property(e => e.Symbol).HasColumnName("ref_symbol");
+        builder.Property(e => e.MarketId).HasColumnName("ref_market_id");
+        builder.Property(e => e.StockRatioBefore).HasColumnName("stock_ratio_before");
+        builder.Property(e => e.StockRatioAfter).HasColumnName("stock_ratio_after");
+        builder.Property(e => e.StockPrice).HasColumnName("stock_price");
+        builder.Property(e => e.Description).HasColumnName("action_desc");
+        builder.Property(e => e.Metadata).HasColumnName("action_metadata")
+            .HasConversion(
+                v => JsonSerializer.Serialize(v, (JsonSerializerOptions?)null),
+                v => JsonHelper.SafeDeserialize<CorpActionMetadata>(v)
+            )
+            .HasColumnType("jsonb")
+            .Metadata.SetValueComparer(new ValueComparer<CorpActionMetadata?>(
+                (a, b) => MetadataEquals(a, b),
+                v => MetadataHashCode(v),
+                v => MetadataSnapshot(v)
+            ));
+        builder.Property(e => e.IsSettled).HasColumnName("is_settled");
+        builder.Property(e => e.CreatedAt).HasColumnName("created_at");
+        builder.Property(e => e.UpdatedAt).HasColumnName("updated_at");
+        builder.Property(e => e.ConcurrencyStamp).HasColumnName("concurrency_stamp").IsConcurrencyToken();
+    }
+
+    private static bool MetadataEquals(CorpActionMetadata? a, CorpActionMetadata? b)
+        // false negative is fine as it causes an extra, harmless UPDATE
+        => JsonSerializer.Serialize(a, (JsonSerializerOptions?)null)
+            == JsonSerializer.Serialize(b, (JsonSerializerOptions?)null);
+
+    private static int MetadataHashCode(CorpActionMetadata? v)
+        => v is null ? 0 : JsonSerializer.Serialize(v, (JsonSerializerOptions?)null).GetHashCode(StringComparison.Ordinal);
+
+    private static CorpActionMetadata? MetadataSnapshot(CorpActionMetadata? v)
+        => v is null ? null : JsonHelper.SafeDeserialize<CorpActionMetadata>(JsonSerializer.Serialize(v, (JsonSerializerOptions?)null));
+}
+
 sealed class SymbolAnalysisEntityTypeConfiguration : GenericEntityTypeConfiguration<SymbolAnalysisEntity, string>
 {
     public override void Configure(EntityTypeBuilder<SymbolAnalysisEntity> builder)

@@ -6,3 +6,4 @@
 - impr(ui/ux): keep only markets that are relevant for buy/sell transactions
 - feat(buys-sells): introduce DR transaction type
 - impr(url): standardize URL paths to use hyphens instead of underscores
+- feat(corp-actions): add SPLIT and CONSOLIDATE corporate actions
