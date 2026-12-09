@@ -11,24 +11,24 @@ public class PortfolioUIGlobals : UIGlobals
 
     public const string ROUTE_PORTFOLIO_MARKETS = $"{ROUTE_BASE}/markets";
     public const string ROUTE_PORTFOLIO_EVENTS = $"{ROUTE_BASE}/events";
-    public const string ROUTE_PORTFOLIO_TOOL_BUY_SELL_WITH_FEE = $"{ROUTE_BASE}/tool_calc_buy_sell";
-    public const string ROUTE_PORTFOLIO_TOOL_PRICE_RUN = $"{ROUTE_BASE}/tool_price_run";
+    public const string ROUTE_PORTFOLIO_TOOL_BUY_SELL_WITH_FEE = $"{ROUTE_BASE}/tool-calc-buy-sell";
+    public const string ROUTE_PORTFOLIO_TOOL_PRICE_RUN = $"{ROUTE_BASE}/tool-price-run";
 
-    public const string ROUTE_PORTFOLIO_STOCK_SYMBOL_INFO_EMPTY = $"{ROUTE_BASE}/stock_symbol/";
-    public const string ROUTE_PORTFOLIO_STOCK_SYMBOL_INFO = $"{ROUTE_BASE}/stock_symbol/{{Symbol}}/";
+    public const string ROUTE_PORTFOLIO_STOCK_SYMBOL_INFO_EMPTY = $"{ROUTE_BASE}/stock-symbol/";
+    public const string ROUTE_PORTFOLIO_STOCK_SYMBOL_INFO = $"{ROUTE_BASE}/stock-symbol/{{Symbol}}/";
 
-    public const string ROUTE_PORTFOLIO_MY_PORTFOLIO = $"{ROUTE_BASE}/my_portfolio";
-    public const string ROUTE_PORTFOLIO_MY_PORTFOLIO_DETAILS = $"{ROUTE_BASE}/my_portfolio/{{PortfolioId}}";
-    public const string ROUTE_PORTFOLIO_MY_PORTFOLIO_ADD = $"{ROUTE_BASE}/my_portfolio/add";
-    public const string ROUTE_PORTFOLIO_MY_PORTFOLIO_MODIFY = $"{ROUTE_BASE}/my_portfolio/modify/{{PortfolioId}}";
-    public const string ROUTE_PORTFOLIO_MY_PORTFOLIO_DELETE = $"{ROUTE_BASE}/my_portfolio/delete/{{PortfolioId}}";
+    public const string ROUTE_PORTFOLIO_MY_PORTFOLIO = $"{ROUTE_BASE}/my-portfolio";
+    public const string ROUTE_PORTFOLIO_MY_PORTFOLIO_DETAILS = $"{ROUTE_PORTFOLIO_MY_PORTFOLIO}/{{PortfolioId}}";
+    public const string ROUTE_PORTFOLIO_MY_PORTFOLIO_ADD = $"{ROUTE_PORTFOLIO_MY_PORTFOLIO}/add";
+    public const string ROUTE_PORTFOLIO_MY_PORTFOLIO_MODIFY = $"{ROUTE_PORTFOLIO_MY_PORTFOLIO}/modify/{{PortfolioId}}";
+    public const string ROUTE_PORTFOLIO_MY_PORTFOLIO_DELETE = $"{ROUTE_PORTFOLIO_MY_PORTFOLIO}/delete/{{PortfolioId}}";
 
-    public const string ROUTE_PORTFOLIO_MY_PREFERENCES = $"{ROUTE_BASE}/my_preferences";
+    public const string ROUTE_PORTFOLIO_MY_PREFERENCES = $"{ROUTE_BASE}/my-preferences";
 
-    public const string ROUTE_PORTFOLIO_MY_PORTFOLIO_PLANS = $"{ROUTE_BASE}/my_portfolio_plans";
-    public const string ROUTE_PORTFOLIO_MY_PORTFOLIO_PLANS_VIEW = $"{ROUTE_BASE}/my_portfolio_plans/{{PlanId}}";
-    public const string ROUTE_PORTFOLIO_MY_PORTFOLIO_PLANS_ADD = $"{ROUTE_BASE}/my_portfolio_plans/add";
-    public const string ROUTE_PORTFOLIO_MY_PORTFOLIO_PLANS_EDIT = $"{ROUTE_BASE}/my_portfolio_plans/edit/{{PlanId}}";
+    public const string ROUTE_PORTFOLIO_MY_PORTFOLIO_PLANS = $"{ROUTE_BASE}/my-portfolio-plans";
+    public const string ROUTE_PORTFOLIO_MY_PORTFOLIO_PLANS_VIEW = $"{ROUTE_PORTFOLIO_MY_PORTFOLIO_PLANS}/{{PlanId}}";
+    public const string ROUTE_PORTFOLIO_MY_PORTFOLIO_PLANS_ADD = $"{ROUTE_PORTFOLIO_MY_PORTFOLIO_PLANS}/add";
+    public const string ROUTE_PORTFOLIO_MY_PORTFOLIO_PLANS_EDIT = $"{ROUTE_PORTFOLIO_MY_PORTFOLIO_PLANS}/edit/{{PlanId}}";
 
     public static List<TimeZoneGroup> TIME_ZONE_GROUPS = [
         new TimeZoneGroup()
