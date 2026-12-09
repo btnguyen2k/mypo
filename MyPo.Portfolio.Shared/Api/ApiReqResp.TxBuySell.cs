@@ -102,7 +102,7 @@ public struct TxBuySellResp
     public decimal Quantity { get; set; }
 
     [JsonIgnore]
-    public readonly string QuantityStr => FormatUtils.FormatValueMaxDecimals(Quantity, 4);
+    public readonly string QuantityStr => FormatUtils.FormatValueMaxDecimals(Quantity, 6);
 
     [JsonPropertyName("price")]
     public decimal Price { get; set; }

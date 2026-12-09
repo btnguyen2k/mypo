@@ -87,7 +87,7 @@ public sealed class AssetResp
     public decimal Quantity { get; set; }
 
     [JsonIgnore]
-    public string QuantityStr => FormatUtils.FormatValueMaxDecimals(Quantity, 4);
+    public string QuantityStr => FormatUtils.FormatValueMaxDecimals(Quantity, 6);
 
     [JsonPropertyName("average_price")]
     public decimal AveragePrice { get; set; }

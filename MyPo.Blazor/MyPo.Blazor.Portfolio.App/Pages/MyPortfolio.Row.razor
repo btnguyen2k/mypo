@@ -21,56 +21,56 @@
     <td class="text-center w-auto small"><CBadgeRandom Text="@p.Currency" /></td>
     @if(PortfolioPnlSummaryMap.TryGetValue(p.Id, out var pnlSummary))
     {
-        <td class="text-end w-auto">
+        <td class="text-end w-auto small">
             @((DefaultMarket(p)?.CurrencySymbol??"--")+" ")
             @(pnlSummary.TotalIncome == 0
                 ? "--"
                 : @FormatUtils.FormatValueWithScale(pnlSummary.TotalIncome, DefaultMarket(p)?.PriceScale??1, DefaultMarket(p)?.ValueFormat??"")
             )
         </td>
-        <td class="text-end w-auto">
+        <td class="text-end w-auto small">
             @((DefaultMarket(p)?.CurrencySymbol??"--")+" ")
             @(pnlSummary.TotalCosts == 0
                 ? "--"
                 : @FormatUtils.FormatValueWithScale(pnlSummary.TotalCosts, DefaultMarket(p)?.PriceScale??1, DefaultMarket(p)?.ValueFormat??"")
             )
         </td>
-        <td class="text-end w-auto">
+        <td class="text-end w-auto small">
             @((DefaultMarket(p)?.CurrencySymbol??"--")+" ")
             @(pnlSummary.TotalBuyValue == 0
                 ? "--"
                 : @FormatUtils.FormatValueWithScale(pnlSummary.TotalBuyValue, DefaultMarket(p)?.PriceScale??1, DefaultMarket(p)?.ValueFormat??"")
             )
         </td>
-        <td class="text-end w-auto">
+        <td class="text-end w-auto small">
             @((DefaultMarket(p)?.CurrencySymbol??"--")+" ")
             @(pnlSummary.TotalDRValue == 0
                 ? "--"
                 : @FormatUtils.FormatValueWithScale(pnlSummary.TotalDRValue, DefaultMarket(p)?.PriceScale??1, DefaultMarket(p)?.ValueFormat??"")
             )
         </td>
-        <td class="text-end w-auto">
+        <td class="text-end w-auto small">
             @((DefaultMarket(p)?.CurrencySymbol??"--")+" ")
             @(pnlSummary.TotalSellValue == 0
                 ? "--"
                 : @FormatUtils.FormatValueWithScale(pnlSummary.TotalSellValue, DefaultMarket(p)?.PriceScale??1, DefaultMarket(p)?.ValueFormat??"")
             )
         </td>
-        <td class="text-end w-auto">
+        <td class="text-end w-auto small">
             @((DefaultMarket(p)?.CurrencySymbol??"--")+" ")
             @(p.TotalCosts == 0
                 ? "--"
                 : @FormatUtils.FormatValueWithScale(p.TotalCosts, DefaultMarket(p)?.PriceScale??1, DefaultMarket(p)?.ValueFormat??"")
             )
         </td>
-        <td class="text-end w-auto @(p.TotalPnl>0?"text-success":(p.TotalPnl<0?"text-danger":""))">
+        <td class="text-end w-auto small @(p.TotalPnl>0?"text-success":(p.TotalPnl<0?"text-danger":""))">
             @((DefaultMarket(p)?.CurrencySymbol??"--")+" ")
             @(p.TotalMarketValue == 0
                 ? "--"
                 : @FormatUtils.FormatValueWithScale(p.TotalMarketValue, DefaultMarket(p)?.PriceScale??1, DefaultMarket(p)?.ValueFormat??"")
             )
         </td>
-        <td class="text-end w-auto @(p.TotalPnl>0?"text-success":(p.TotalPnl<0?"text-danger":""))">
+        <td class="text-end w-auto small @(p.TotalPnl>0?"text-success":(p.TotalPnl<0?"text-danger":""))">
             @(p.TotalCosts == 0
                 ? "--"
                 : p.TotalPnlPct.ToString("P2")
@@ -81,7 +81,7 @@
     {
         <td colspan="8" class="text-center">--</td>
     }
-    <td class="text-center w-auto">
+    <td class="text-center w-auto small">
         <NavLink class="btn btn-sm btn-outline-primary"
                 href="@PortfolioUIGlobals.ROUTE_PORTFOLIO_MY_PORTFOLIO_DETAILS.Replace("{PortfolioId}", p.Id, StringComparison.OrdinalIgnoreCase)"
                 @onclick:stopPropagation>
