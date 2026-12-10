@@ -5,7 +5,7 @@ namespace MyPo.Portfolio.Shared.Api;
 
 public partial interface IPortfolioApiClient
 {
-    public const string API_REPORT_RESET = "/api/report_reset/{portfolioId}";
+    public const string API_REPORT_RESET = "/api/report-reset/{portfolioId}";
 
     /// <summary>
     /// Calls the API <see cref="API_REPORT_RESET"/> to reset (delete) all report records for a given portfolio.
@@ -18,7 +18,7 @@ public partial interface IPortfolioApiClient
     /// <returns></returns>
     public Task<ApiResp> ResetReportsAsync(string portfolioId, string authToken, string? baseUrl = default, HttpClient? requestHttpClient = default, CancellationToken cancellationToken = default);
 
-    public const string API_REPORT_PERIODS = "/api/report_periods/{type}";
+    public const string API_REPORT_PERIODS = "/api/report-periods/{type}";
 
     /// <summary>
     /// Calls the API <see cref="API_REPORT_PERIODS"/> to get report periods for a given portfolio of a given type.
@@ -32,7 +32,7 @@ public partial interface IPortfolioApiClient
     /// <returns></returns>
     public Task<ApiResp<IEnumerable<ReportPeriod>>> GetReportPeriodsAsync(string portfolioId, ReportType type, string authToken, string? baseUrl = default, HttpClient? requestHttpClient = default, CancellationToken cancellationToken = default);
 
-    public const string API_REPORT_SNAPSHOT = "/api/report_snapshot/{type}";
+    public const string API_REPORT_SNAPSHOT = "/api/report-snapshot/{type}";
 
     /// <summary>
     /// Calls the API <see cref="API_REPORT_SNAPSHOT"/> to get report snapshot for a given symbol from a portfolio of a given type and period start date.
@@ -48,7 +48,7 @@ public partial interface IPortfolioApiClient
     /// <returns>A single snapshot report entry if <paramref name="symbol"/> specifies a single symbol; or all snapshot report entries for the period if <paramref name="symbol"/> is <see cref="ReportEntity.ITEM_CODE_ENTIRE_PORTFOLIO"/></returns>
     public Task<ApiResp<IEnumerable<ReportResp>>> GetReportSnapshotAsync(string portfolioId, ReportType type, string periodStart, string symbol, string authToken, string? baseUrl = default, HttpClient? requestHttpClient = default, CancellationToken cancellationToken = default);
 
-    public const string API_REPORT_TREND = "/api/report_trend/{type}";
+    public const string API_REPORT_TREND = "/api/report-trend/{type}";
 
     /// <summary>
     /// Calls the API <see cref="API_REPORT_TREND"/> to get the value/P&amp;L trend (a time series of the

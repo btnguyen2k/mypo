@@ -4,8 +4,8 @@ namespace MyPo.Portfolio.Shared.Api;
 
 public partial interface IPortfolioApiClient
 {
-    public const string API_PORTFOLIO_ENDPOINT_MY_PORTFOLIO = "/api/my_portfolio";
-    public const string API_PORTFOLIO_ENDPOINT_MY_PORTFOLIO_ID = "/api/my_portfolio/{id}";
+    public const string API_PORTFOLIO_ENDPOINT_MY_PORTFOLIO = "/api/my-portfolio"; // GET/CREATE my portfolio(s)
+    public const string API_PORTFOLIO_ENDPOINT_MY_PORTFOLIO_ID = $"{API_PORTFOLIO_ENDPOINT_MY_PORTFOLIO}/{{id}}"; // READ, UPDATE, DELETE my portfolio by id
 
     /// <summary>
     /// Calls the API <see cref="API_PORTFOLIO_ENDPOINT_MY_PORTFOLIO"/> to get current user's portfolio records.

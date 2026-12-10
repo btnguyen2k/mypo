@@ -4,9 +4,9 @@ namespace MyPo.Portfolio.Shared.Api;
 
 public partial interface IPortfolioApiClient
 {
-    public const string API_PORTFOLIO_ENDPOINT_MY_PORTFOLIO_ID_BUYS_SELLS = "/api/my_portfolio/{id}/buys_sells";
-    public const string API_PORTFOLIO_ENDPOINT_MY_PORTFOLIO_BUY_SELL_TX_ID = "/api/my_portfolio/{id}/buy_sell/{txid}";
-    public const string API_PORTFOLIO_ENDPOINT_MY_PORTFOLIO_ID_SETTLE_BUY_SELL_TX_ID = "/api/my_portfolio/{id}/settle_buy_sell/{txid}";
+    public const string API_PORTFOLIO_ENDPOINT_MY_PORTFOLIO_ID_BUYS_SELLS = $"{API_PORTFOLIO_ENDPOINT_MY_PORTFOLIO_ID}/buys-sells"; // GET/CREATE transactions for a given portfolio
+    public const string API_PORTFOLIO_ENDPOINT_MY_PORTFOLIO_BUY_SELL_TX_ID = $"{API_PORTFOLIO_ENDPOINT_MY_PORTFOLIO_ID}/buy-sell/{{txid}}"; // UPDATE/DELETE an existing transaction
+    public const string API_PORTFOLIO_ENDPOINT_MY_PORTFOLIO_ID_SETTLE_BUY_SELL_TX_ID = $"{API_PORTFOLIO_ENDPOINT_MY_PORTFOLIO_ID}/settle-buy-sell/{{txid}}"; // SETTLE an existing transaction
 
     /// <summary>
     /// Calls the API <see cref="API_PORTFOLIO_ENDPOINT_MY_PORTFOLIO_ID_BUYS_SELLS"/> to get transactions for a given portfolio.

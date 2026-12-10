@@ -4,8 +4,8 @@ namespace MyPo.Portfolio.Shared.Api;
 
 public partial interface IPortfolioApiClient
 {
-    public const string API_PORTFOLIO_ENDPOINT_MY_PORTFOLIO_ID_ASSETS = "/api/my_portfolio/{id}/assets";
-    public const string API_PORTFOLIO_ENDPOINT_MY_PORTFOLIO_ID_ASSET_ID = "/api/my_portfolio/{id}/asset/{aid}";
+    public const string API_PORTFOLIO_ENDPOINT_MY_PORTFOLIO_ID_ASSETS = $"{API_PORTFOLIO_ENDPOINT_MY_PORTFOLIO_ID}/assets"; // GET assets for a given portfolio
+    public const string API_PORTFOLIO_ENDPOINT_MY_PORTFOLIO_ID_ASSET_ID = $"{API_PORTFOLIO_ENDPOINT_MY_PORTFOLIO_ID}/asset/{{aid}}"; // UPDATE an existing asset
 
     /// <summary>
     /// Calls the API <see cref="API_PORTFOLIO_ENDPOINT_MY_PORTFOLIO_ID_ASSETS"/> to get assets for a given portfolio.
