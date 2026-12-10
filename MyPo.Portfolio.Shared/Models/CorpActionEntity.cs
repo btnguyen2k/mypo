@@ -13,11 +13,12 @@ public sealed class CorpActionEntity : Entity<string>
     public string PortfolioId { get; set; } = default!;
     public string ActionType { get; set; } = default!;
     public DateTimeOffset ActionTime { get; set; } = DateTimeOffset.UtcNow;
-    public string Symbol { get; set; } = default!;
     public string MarketId { get; set; } = default!;
-    public decimal StockRatioBefore { get; set; } = 0m;
-    public decimal StockRatioAfter { get; set; } = 0m;
-    public decimal StockPrice { get; set; } = 0m;
+    public string ItemType { get; set; } = default!;
+    public string ItemCode { get; set; } = default!;
+    public decimal? ItemQuantityBefore { get; set; }
+    public decimal? ItemQuantityAfter { get; set; }
+    public decimal? ItemPrice { get; set; }
     public string? Description { get; set; }
     public CorpActionMetadata? Metadata { get; set; }
     public bool IsSettled { get; set; } = false;

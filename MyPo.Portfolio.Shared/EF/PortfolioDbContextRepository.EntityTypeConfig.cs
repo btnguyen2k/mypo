@@ -188,11 +188,12 @@ sealed class CorpActionEntityTypeConfiguration : GenericEntityTypeConfiguration<
         builder.Property(e => e.PortfolioId).HasColumnName("portfolio_id");
         builder.Property(e => e.ActionType).HasColumnName("action_type");
         builder.Property(e => e.ActionTime).HasColumnName("action_time");
-        builder.Property(e => e.Symbol).HasColumnName("ref_symbol");
-        builder.Property(e => e.MarketId).HasColumnName("ref_market_id");
-        builder.Property(e => e.StockRatioBefore).HasColumnName("stock_ratio_before");
-        builder.Property(e => e.StockRatioAfter).HasColumnName("stock_ratio_after");
-        builder.Property(e => e.StockPrice).HasColumnName("stock_price");
+        builder.Property(e => e.MarketId).HasColumnName("market_id");
+        builder.Property(e => e.ItemType).HasColumnName("item_type");
+        builder.Property(e => e.ItemCode).HasColumnName("item_code");
+        builder.Property(e => e.ItemQuantityBefore).HasColumnName("item_quantity_before");
+        builder.Property(e => e.ItemQuantityAfter).HasColumnName("item_quantity_after");
+        builder.Property(e => e.ItemPrice).HasColumnName("item_price");
         builder.Property(e => e.Description).HasColumnName("action_desc");
         builder.Property(e => e.Metadata).HasColumnName("action_metadata")
             .HasConversion(
