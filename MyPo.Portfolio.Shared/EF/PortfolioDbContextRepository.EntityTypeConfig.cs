@@ -194,7 +194,7 @@ sealed class CorpActionEntityTypeConfiguration : GenericEntityTypeConfiguration<
         builder.Property(e => e.ItemQuantityBefore).HasColumnName("item_quantity_before");
         builder.Property(e => e.ItemQuantityAfter).HasColumnName("item_quantity_after");
         builder.Property(e => e.ItemPrice).HasColumnName("item_price");
-        builder.Property(e => e.Description).HasColumnName("action_desc");
+        builder.Property(e => e.Notes).HasColumnName("action_notes");
         builder.Property(e => e.Metadata).HasColumnName("action_metadata")
             .HasConversion(
                 v => JsonSerializer.Serialize(v, (JsonSerializerOptions?)null),

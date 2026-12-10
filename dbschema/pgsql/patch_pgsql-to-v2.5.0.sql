@@ -9,7 +9,7 @@
     item_quantity_before numeric(20,6) NULL,
     item_quantity_after numeric(20,6) NULL,
     item_price numeric(20,6) NULL,
-    action_desc varchar(256) NULL,
+    action_notes varchar(256) NULL,
     action_metadata jsonb NULL,
     is_settled boolean NOT NULL DEFAULT FALSE,
     created_at timestamp with time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
