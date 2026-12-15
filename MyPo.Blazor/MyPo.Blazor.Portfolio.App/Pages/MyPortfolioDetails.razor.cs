@@ -51,6 +51,7 @@ public partial class MyPortfolioDetails : BasePage
 
     private IEnumerable<MarketDefResp>? Markets { get; set; }
     private IEnumerable<TxBuySellResp>? TxBuySells { get; set; }
+    private IEnumerable<CorpActionResp>? CorpActions { get; set; }
     private IEnumerable<AssetResp>? Assets { get; set; }
     private IEnumerable<TxSettlementResp>? TxSettlements { get; set; }
 
@@ -232,6 +233,15 @@ public partial class MyPortfolioDetails : BasePage
         }
         TxBuySells = apiRespTx.Data ?? [];
 
+        ShowAlert("info", "Loading portfolio corporate actions, please wait...");
+        var apiRespCorpActions = await apiClient.GetMyPortfolioCorpActionsAsync(portfolio.Id, authToken, ApiBaseUrl);
+        if (!apiRespCorpActions.IsSuccess)
+        {
+            ShowAlert("danger", apiRespCorpActions.Message ?? "Error while loading portfolio corporate actions.");
+            return null;
+        }
+        CorpActions = apiRespCorpActions.Data ?? [];
+
         ShowAlert("info", "Loading portfolio assets, please wait...");
         var apiRespAssets = await apiClient.GetMyPortfolioAssetsAsync(portfolio.Id, authToken, ApiBaseUrl);
         if (!apiRespAssets.IsSuccess)
@@ -325,7 +335,7 @@ public partial class MyPortfolioDetails : BasePage
     {
         HideUI = true;
 
-        SwitchToSavedTab();
+        await SwitchToSavedTab();
 
         Markets = await LoadMarketsAsync(await GetAuthTokenAsync());
 
@@ -335,7 +345,7 @@ public partial class MyPortfolioDetails : BasePage
         if (!(SelectedPortfolio.Metadata?.IsContainer ?? false))
         {
             var symbolsList = Assets?
-                .Where(a => a.Quantity > 0) // optimization: only fetch quotes for assets positive holdings
+                .Where(a => a.Quantity > 0) // optimization: only fetch quotes for assets with positive holdings
                 .Select(a =>
                 {
                     var market = Markets?.FirstOrDefault(m => string.Equals(m.Id, a.MarketId, StringComparison.OrdinalIgnoreCase));
@@ -378,6 +388,7 @@ public partial class MyPortfolioDetails : BasePage
     private const string TabIdTxSettled = "nav-txsettled-tab";
     private const string TabIdSnapshots = "nav-snapshots-tab";
     private const string TabIdTrends = "nav-trends-tab";
+    private const string TabIdCorpActions = "nav-corpactions-tab";
     private const string TabIdPreferences = "nav-preferences-tab";
 
     [Inject]
@@ -463,7 +474,7 @@ public partial class MyPortfolioDetails : BasePage
         return Markets?.FirstOrDefault(m => m.Id.Equals(p.Metadata?.DefaultMarketId ?? string.Empty, StringComparison.OrdinalIgnoreCase));
     }
 
-    private async void SwitchToSavedTab()
+    private async Task SwitchToSavedTab()
     {
         var jsLocalStorage = await PortfolioUtils.LoadJSLocalStorage(JS);
         var savedTab = await jsLocalStorage.InvokeAsync<string>("LocalStoreGet", "MyPortfolioDetails-active-tab");
@@ -475,12 +486,12 @@ public partial class MyPortfolioDetails : BasePage
         }
     }
 
-    private async void SwitchTab(string tab)
+    private async Task SwitchTab(string tab)
     {
         CloseAlert();
-        if (tab == TabIdPreferences)
+        if (tab == TabIdPreferences || tab == TabIdCorpActions)
         {
-            // the preferences tab is transient; don't persist it as the active tab
+            // these tabs are transient; don't persist them as the active tab
             return;
         }
         var jsLocalStorage = await PortfolioUtils.LoadJSLocalStorage(JS);

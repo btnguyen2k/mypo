@@ -210,7 +210,12 @@
                                         data-coreui-toggle="tab" data-coreui-target="#@(TabIdTrends)-content"
                                         type="button" role="tab" aria-controls="@(TabIdTrends)-content"
                                         aria-selected="@(ActiveTab==TabIdTrends?"true":"false")">Trends</button>
-                                    <button class="nav-link ms-auto @(ActiveTab==TabIdPreferences?"active":"")"
+                                    <button class="nav-link ms-auto @(ActiveTab==TabIdCorpActions?"active":"")"
+                                        @onclick="(()=>SwitchTab(TabIdCorpActions))" id="@TabIdCorpActions"
+                                        data-coreui-toggle="tab" data-coreui-target="#@(TabIdCorpActions)-content"
+                                        type="button" role="tab" aria-controls="@(TabIdCorpActions)-content"
+                                        aria-selected="@(ActiveTab==TabIdCorpActions?"true":"false")">Corp. Actions</button>
+                                    <button class="nav-link @(ActiveTab==TabIdPreferences?"active":"")"
                                         @onclick="(()=>SwitchTab(TabIdPreferences))" id="@TabIdPreferences"
                                         data-coreui-toggle="tab" data-coreui-target="#@(TabIdPreferences)-content"
                                         type="button" role="tab" aria-controls="@(TabIdPreferences)-content"
@@ -261,6 +266,13 @@
                                         id="@(TabIdTrends)-content" role="tabpanel" aria-labelledby="@TabIdTrends" tabindex="0">
                                     <CPortfolioTrends
                                         Portfolio="@(SelectedPortfolio)"
+                                        Markets="@(Markets)" />
+                                </div>
+                                <div class="tab-pane fade @(ActiveTab==TabIdCorpActions?"show active":"")"
+                                        id="@(TabIdCorpActions)-content" role="tabpanel" aria-labelledby="@TabIdCorpActions" tabindex="0">
+                                    <CPortfolioCorpActions
+                                        Portfolio="@(SelectedPortfolio)"
+                                        CorpActions="@(CorpActions)"
                                         Markets="@(Markets)" />
                                 </div>
                                 <div class="tab-pane fade @(ActiveTab==TabIdPreferences?"show active":"")"

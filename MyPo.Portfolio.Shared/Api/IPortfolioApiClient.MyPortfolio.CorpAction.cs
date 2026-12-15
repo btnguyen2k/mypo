@@ -4,9 +4,9 @@ namespace MyPo.Portfolio.Shared.Api;
 
 public partial interface IPortfolioApiClient
 {
-    public const string API_PORTFOLIO_ENDPOINT_MY_PORTFOLIO_ID_CORP_ACTIONS = $"{API_PORTFOLIO_ENDPOINT_MY_PORTFOLIO}/corp-actions";
-    public const string API_PORTFOLIO_ENDPOINT_MY_PORTFOLIO_CORP_ACTION_ID = $"{API_PORTFOLIO_ENDPOINT_MY_PORTFOLIO}/corp_action/{{caid}}";
-    public const string API_PORTFOLIO_ENDPOINT_MY_PORTFOLIO_ID_SETTLE_CORP_ACTION_ID = $"{API_PORTFOLIO_ENDPOINT_MY_PORTFOLIO}/settle-corp-action/{{caid}}";
+    public const string API_PORTFOLIO_ENDPOINT_MY_PORTFOLIO_ID_CORP_ACTIONS = $"{API_PORTFOLIO_ENDPOINT_MY_PORTFOLIO_ID}/corp-actions";
+    public const string API_PORTFOLIO_ENDPOINT_MY_PORTFOLIO_CORP_ACTION_ID = $"{API_PORTFOLIO_ENDPOINT_MY_PORTFOLIO_ID}/corp_action/{{caid}}";
+    public const string API_PORTFOLIO_ENDPOINT_MY_PORTFOLIO_ID_SETTLE_CORP_ACTION_ID = $"{API_PORTFOLIO_ENDPOINT_MY_PORTFOLIO_ID}/settle-corp-action/{{caid}}";
 
     /// <summary>
     /// Calls the API <see cref="API_PORTFOLIO_ENDPOINT_MY_PORTFOLIO_ID_CORP_ACTIONS"/> to get corporate actions for a given portfolio.
