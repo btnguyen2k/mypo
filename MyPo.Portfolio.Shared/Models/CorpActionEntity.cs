@@ -7,7 +7,12 @@ public sealed class CorpActionEntity : Entity<string>
     public const string ACTION_TYPE_SPLIT = "SPLIT"; // Stock Split
     public const string ACTION_TYPE_CONSOLIDATE = "CONSOLIDATE"; // aka Reverse Stock Split
 
-    public static readonly List<string> ActionTypes = [ACTION_TYPE_SPLIT, ACTION_TYPE_CONSOLIDATE];
+    // public static readonly List<string> ActionTypes = [ACTION_TYPE_SPLIT, ACTION_TYPE_CONSOLIDATE];
+    public static readonly ISet<string> ActionTypes = new HashSet<string>
+    {
+        ACTION_TYPE_SPLIT,
+        ACTION_TYPE_CONSOLIDATE,
+    };
 
     //// <inheritdoc />
     public override string Id { get; set; } = Guid.NewGuid().ToString();

@@ -5,24 +5,26 @@ namespace MyPo.Portfolio.Shared.Api;
 
 public struct CreateOrUpdateCorpActionReq
 {
-    public CreateOrUpdateCorpActionReq Clone()
-    {
-        return new CreateOrUpdateCorpActionReq
-        {
-            Id = this.Id,
-            PortfolioId = this.PortfolioId,
-            ActionType = this.ActionType,
-            ActionTime = this.ActionTime,
-            MarketId = this.MarketId,
-            ItemType = this.ItemType,
-            ItemCode = this.ItemCode,
-            ItemQuantityBefore = this.ItemQuantityBefore,
-            ItemQuantityAfter = this.ItemQuantityAfter,
-            ItemPrice = this.ItemPrice,
-            Notes = this.Notes,
-            IsSettled = this.IsSettled
-        };
-    }
+    public readonly CreateOrUpdateCorpActionReq Clone => (CreateOrUpdateCorpActionReq)this.MemberwiseClone();
+
+    // public CreateOrUpdateCorpActionReq Clone()
+    // {
+    //     return new CreateOrUpdateCorpActionReq
+    //     {
+    //         Id = this.Id,
+    //         PortfolioId = this.PortfolioId,
+    //         ActionType = this.ActionType,
+    //         ActionTime = this.ActionTime,
+    //         MarketId = this.MarketId,
+    //         ItemType = this.ItemType,
+    //         ItemCode = this.ItemCode,
+    //         ItemQuantityBefore = this.ItemQuantityBefore,
+    //         ItemQuantityAfter = this.ItemQuantityAfter,
+    //         ItemPrice = this.ItemPrice,
+    //         Notes = this.Notes,
+    //         IsSettled = this.IsSettled
+    //     };
+    // }
 
     [JsonPropertyName("id"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Id { get; set; }

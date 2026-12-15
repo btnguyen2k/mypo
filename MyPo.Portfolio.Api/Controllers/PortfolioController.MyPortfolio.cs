@@ -18,7 +18,7 @@ public partial class PortfolioController
     public async ValueTask<ActionResult<ApiResp<List<PortfolioResp>>>> GetMyPortfolios()
     {
         var (authErrorResult, currentUser) = await VerifyAuthTokenAndCurrentUser();
-        if (authErrorResult != null)
+        if (authErrorResult is not null)
         {
             // current auth token and signed-in user should all be valid
             return authErrorResult;
@@ -44,7 +44,7 @@ public partial class PortfolioController
     public async ValueTask<ActionResult<ApiResp<PortfolioResp>>> CreatePortfolio([FromBody] CreateOrUpdatePortfolioReq req)
     {
         var (authErrorResult, currentUser) = await VerifyAuthTokenAndCurrentUser();
-        if (authErrorResult != null)
+        if (authErrorResult is not null)
         {
             // current auth token and signed-in user should all be valid
             return authErrorResult;
@@ -65,8 +65,9 @@ public partial class PortfolioController
         if (!string.IsNullOrWhiteSpace(parentId))
         {
             var parentPortfolio = await PortfolioRepository.GetPortfolioByIdAsync(parentId);
-            if (parentPortfolio == null || !parentPortfolio.OwnerUserId.Equals(currentUser.Id, StringComparison.OrdinalIgnoreCase))
+            if (parentPortfolio is null || !parentPortfolio.OwnerUserId.Equals(currentUser.Id, StringComparison.OrdinalIgnoreCase))
             {
+                // parent portfolio does not exist or is not owned by the current user
                 return ResponseNoData(400, "Invalid parent portfolio ID.");
             }
 
@@ -86,7 +87,7 @@ public partial class PortfolioController
             Metadata = req.Metadata,
         };
         var result = await PortfolioRepository.CreatePortfolioAsync(portfolioRec);
-        if (result == null)
+        if (result is null)
         {
             return ResponseNoData(500, "Failed to create new portfolio.");
         }
@@ -98,7 +99,7 @@ public partial class PortfolioController
     public async ValueTask<ActionResult<ApiResp<PortfolioResp>>> UpdateMyPortfolio([FromRoute] string id, [FromBody] CreateOrUpdatePortfolioReq req)
     {
         var (authErrorResult, currentUser) = await VerifyAuthTokenAndCurrentUser();
-        if (authErrorResult != null)
+        if (authErrorResult is not null)
         {
             // current auth token and signed-in user should all be valid
             return authErrorResult;
@@ -115,7 +116,7 @@ public partial class PortfolioController
         }
 
         var existingPortfolio = await GetPortfolioIfOwnedByUser(currentUser, id);
-        if (existingPortfolio == null)
+        if (existingPortfolio is null)
         {
             return ResponseNoData(404, "Portfolio not found.");
         }
@@ -125,10 +126,12 @@ public partial class PortfolioController
         if (!string.IsNullOrWhiteSpace(parentId))
         {
             var parentPortfolio = await PortfolioRepository.GetPortfolioByIdAsync(parentId);
-            if (parentPortfolio == null
+            if (parentPortfolio is null
                 || !parentPortfolio.OwnerUserId.Equals(currentUser.Id, StringComparison.OrdinalIgnoreCase)
                 || parentPortfolio.Id.Equals(existingPortfolio.Id, StringComparison.OrdinalIgnoreCase))
             {
+                // parent portfolio does not exist or is not owned by the current user
+                // or the parent portfolio is the same as the current portfolio
                 return ResponseNoData(400, "Invalid parent portfolio ID.");
             }
 
@@ -143,7 +146,7 @@ public partial class PortfolioController
         existingPortfolio.Metadata = req.Metadata;
 
         existingPortfolio = await PortfolioRepository.UpdatePortfolioAsync(existingPortfolio);
-        if (existingPortfolio == null)
+        if (existingPortfolio is null)
         {
             return ResponseNoData(500, $"Failed to update portfolio '{id}'.");
         }
@@ -155,7 +158,7 @@ public partial class PortfolioController
     public async ValueTask<ActionResult<ApiResp<PortfolioResp>>> DeleteMyPortfolio([FromRoute] string id)
     {
         var (authErrorResult, currentUser) = await VerifyAuthTokenAndCurrentUser();
-        if (authErrorResult != null)
+        if (authErrorResult is not null)
         {
             // current auth token and signed-in user should all be valid
             return authErrorResult;
@@ -163,7 +166,7 @@ public partial class PortfolioController
 
         var myPortfolioList = await PortfolioRepository.GetPortfoliosByUserIdAsync(currentUser.Id);
         var existingPortfolio = myPortfolioList.FirstOrDefault(p => p.Id == id);
-        if (existingPortfolio == null)
+        if (existingPortfolio is null)
         {
             return ResponseNoData(404, "Portfolio not found.");
         }

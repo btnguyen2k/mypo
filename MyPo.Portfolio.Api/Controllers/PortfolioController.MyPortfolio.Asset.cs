@@ -18,7 +18,7 @@ public partial class PortfolioController
     public async ValueTask<ActionResult<ApiResp<IEnumerable<TxBuySellResp>>>> GetMyPortfolioAssets([FromRoute] string id)
     {
         var (authErrorResult, currentUser) = await VerifyAuthTokenAndCurrentUser();
-        if (authErrorResult != null)
+        if (authErrorResult is not null)
         {
             // current auth token and signed-in user should all be valid
             return authErrorResult;
@@ -26,7 +26,7 @@ public partial class PortfolioController
 
         // validate portfolio
         var existingPortfolio = await GetPortfolioIfAccessible(currentUser, id);
-        if (existingPortfolio == null)
+        if (existingPortfolio is null)
         {
             return ResponseNoData(404, "Portfolio not found or not accessible.");
         }
@@ -53,23 +53,23 @@ public partial class PortfolioController
     public async ValueTask<ActionResult<ApiResp<AssetResp>>> UpdateMyPortfolioAsset([FromRoute] string id, [FromRoute] string aid, [FromBody] CreateOrUpdateAssetReq req)
     {
         var (authErrorResult, currentUser) = await VerifyAuthTokenAndCurrentUser();
-        if (authErrorResult != null)
+        if (authErrorResult is not null)
         {
             // current auth token and signed-in user should all be valid
             return authErrorResult;
         }
 
         var existingAsset = await PortfolioRepository.GetAssetAsync(aid);
-        if (existingAsset == null)
+        if (existingAsset is null)
         {
             return ResponseNoData(404, "Asset not found.");
         }
 
-        // validate portfolio, must be current user's portfolio
+        // validate portfolio, must be current user's portfolio (owner)
         var existingPortfolio = await GetPortfolioIfOwnedByUser(currentUser, id);
         if (!(existingPortfolio?.Id.Equals(req.PortfolioId, StringComparison.OrdinalIgnoreCase) ?? false))
         {
-            return ResponseNoData(400, "Portfolio not found or asset does not belong to the portfolio.");
+            return ResponseNoData(400, "Portfolio not found or not accessible.");
         }
 
         // only asset's metadata can be updated

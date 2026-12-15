@@ -7,11 +7,22 @@ public sealed class TxBuySellEntity : Entity<string>
     public const string TX_TYPE_BUY = "BUY";
     public const string TX_TYPE_DR = "DR";
     public const string TX_TYPE_SELL = "SELL";
-    public static readonly List<string> TxTypes = [TX_TYPE_BUY, TX_TYPE_DR, TX_TYPE_SELL];
+
+    // public static readonly List<string> TxTypes = [TX_TYPE_BUY, TX_TYPE_DR, TX_TYPE_SELL];
+    public static readonly ISet<string> TxTypes = new HashSet<string>
+    {
+        TX_TYPE_BUY,
+        TX_TYPE_DR,
+        TX_TYPE_SELL,
+    };
 
     public const string ITEM_TYPE_STOCK = "STOCK";
 
-    public static readonly List<string> ItemTypes = [ITEM_TYPE_STOCK];
+    // public static readonly List<string> ItemTypes = [ITEM_TYPE_STOCK];
+    public static readonly ISet<string> ItemTypes = new HashSet<string>
+    {
+        ITEM_TYPE_STOCK,
+    };
 
     //// <inheritdoc />
     public override string Id { get; set; } = Guid.NewGuid().ToString();

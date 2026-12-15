@@ -43,7 +43,7 @@ public partial class PortfolioController
 
     private static (CreateOrUpdateCorpActionReq?, ObjectResult?) SanitizeCorpAction(CreateOrUpdateCorpActionReq reqCa, CorpActionEntity? existingCa)
     {
-        var sanitizedCa = reqCa.Clone();
+        var sanitizedCa = reqCa.Clone;
 
         if (existingCa is not null && reqCa.PortfolioId != existingCa.PortfolioId)
         {

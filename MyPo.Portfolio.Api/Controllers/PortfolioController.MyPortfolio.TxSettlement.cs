@@ -18,15 +18,15 @@ public partial class PortfolioController
     public async ValueTask<ActionResult<ApiResp<IEnumerable<TxSettlementResp>>>> GetMyPortfolioTxSettlements([FromRoute] string id)
     {
         var (authErrorResult, currentUser) = await VerifyAuthTokenAndCurrentUser();
-        if (authErrorResult != null)
+        if (authErrorResult is not null)
         {
             // current auth token and signed-in user should all be valid
             return authErrorResult;
         }
 
-        // validate portfolio, must be current user's portfolio
+        // validate portfolio, must be current user's portfolio (owner or viewer)
         var existingPortfolio = await GetPortfolioIfAccessible(currentUser, id);
-        if (existingPortfolio == null)
+        if (existingPortfolio is null)
         {
             return ResponseNoData(404, "Portfolio not found or not accessible.");
         }
@@ -41,38 +41,44 @@ public partial class PortfolioController
         return ResponseOk(result);
     }
 
-    private static (CreateOrUpdateTxSettlementReq?, ObjectResult?) ValidateTxSettlement(CreateOrUpdateTxSettlementReq reqTx, TxSettlementEntity? existingTx)
+    private static (CreateOrUpdateTxSettlementReq?, ObjectResult?) SanitizeTxSettlement(CreateOrUpdateTxSettlementReq reqTx, TxSettlementEntity? existingTx)
     {
-        var isImmutable = existingTx != null && TxSettlementEntity.ImmutableStatuses.Contains(existingTx.Status.ToUpper());
+        var isImmutable = existingTx is not null && TxSettlementEntity.ImmutableStatuses.Contains(existingTx.Status.ToUpper());
+        var sanitizedTx = reqTx.Clone;
 
         // validate transaction type
-        reqTx.TxType = reqTx.TxType.ToUpper().Trim();
-        if (!isImmutable && !TxSettlementEntity.TxTypes.Contains(reqTx.TxType))
+        sanitizedTx.TxType = reqTx.TxType.ToUpper().Trim();
+        if (!isImmutable && !TxSettlementEntity.TxTypes.Contains(sanitizedTx.TxType))
         {
-            return (null, ResponseNoData(400, $"Transaction type must be one of: {string.Join(", ", TxSettlementEntity.TxTypes)}, currently '{reqTx.TxType}'."));
+            return (null, ResponseNoData(400, $"Transaction type must be one of: {string.Join(", ", TxSettlementEntity.TxTypes)}, currently '{sanitizedTx.TxType}'."));
         }
 
         // validate value, must be positive
-        if (!isImmutable && reqTx.TxValue <= 0.00m)
+        if (!isImmutable && sanitizedTx.TxValue <= 0.00m)
         {
             return (null, ResponseNoData(400, "Transaction value must be a positive value."));
         }
 
         // validate market, must be a valid one or empty
-        reqTx.RefMarketId = reqTx.RefMarketId?.Trim() ?? null;
-        if (!isImmutable && !string.IsNullOrEmpty(reqTx.RefMarketId))
+        sanitizedTx.RefMarketId = sanitizedTx.RefMarketId?.Trim() ?? null;
+        if (!isImmutable && !string.IsNullOrEmpty(sanitizedTx.RefMarketId))
         {
-            var market = Globals.MarketsMap.TryGetValue(reqTx.RefMarketId.ToUpper(), out var mkt) ? mkt : null;
-            if (market == null)
+            var market = Globals.MarketsMap.TryGetValue(sanitizedTx.RefMarketId.ToUpper(), out var mkt) ? mkt : null;
+            if (market is null)
             {
-                return (null, ResponseNoData(400, $"Market '{reqTx.RefMarketId}' is not recognized."));
+                return (null, ResponseNoData(400, $"Market '{sanitizedTx.RefMarketId}' is not recognized."));
             }
             // shift the transaction's timezone to market's timezone
-            reqTx.TxTime = new DateTimeOffset(reqTx.TxTime.DateTime, market.TZ.GetUtcOffset(reqTx.TxTime));
+            sanitizedTx.TxTime = new DateTimeOffset(sanitizedTx.TxTime.DateTime, market.TZ.GetUtcOffset(sanitizedTx.TxTime));
         }
-        reqTx.TxTime = reqTx.TxTime.ToUniversalTime(); // convert to UTC for storing into database
 
-        return (reqTx, null);
+        // final sanitization
+        sanitizedTx.RefItemType = sanitizedTx.RefItemType?.Trim().ToUpper() ?? null;
+        sanitizedTx.RefItemCode = sanitizedTx.RefItemCode?.Trim().ToUpper() ?? null;
+        sanitizedTx.TxDesc = sanitizedTx.TxDesc?.Trim() ?? null;
+        sanitizedTx.TxTime = sanitizedTx.TxTime.ToUniversalTime(); // convert to UTC for storing into database
+
+        return (sanitizedTx, null);
     }
 
     /// <summary>
@@ -86,40 +92,41 @@ public partial class PortfolioController
     public async ValueTask<ActionResult<ApiResp<TxSettlementResp>>> AddTxSettlementToMyPortfolio([FromRoute] string id, [FromBody] CreateOrUpdateTxSettlementReq req)
     {
         var (authErrorResult, currentUser) = await VerifyAuthTokenAndCurrentUser();
-        if (authErrorResult != null)
+        if (authErrorResult is not null)
         {
             // current auth token and signed-in user should all be valid
             return authErrorResult;
         }
 
-        var (reqTxRec, validationResult) = ValidateTxSettlement(req, null);
-        if (validationResult != null)
+        var (_tx, validationResult) = SanitizeTxSettlement(req, null);
+        if (validationResult is not null)
         {
             return validationResult;
         }
+        var reqTx = _tx!.Value;
 
-        // validate portfolio, must be current user's portfolio
+        // validate portfolio, must be current user's portfolio (owner)
         var existingPortfolio = await GetPortfolioIfOwnedByUser(currentUser, id);
         if (!(existingPortfolio?.Id.Equals(req.PortfolioId, StringComparison.OrdinalIgnoreCase) ?? false))
         {
-            return ResponseNoData(404, "Portfolio not found or not accessible.");
+            return ResponseNoData(400, "Portfolio not found or not accessible.");
         }
 
         var rec = new TxSettlementEntity
         {
             Status = TxSettlementEntity.STATUS_NEW,
-            PortfolioId = reqTxRec!.Value.PortfolioId,
-            TxType = reqTxRec!.Value.TxType,
-            TxTime = reqTxRec!.Value.TxTime,
-            TxValue = reqTxRec!.Value.TxValue,
-            RefTxId = reqTxRec!.Value.RefTxId ?? null,
-            RefItemType = reqTxRec!.Value.RefItemType?.Trim().ToUpper() ?? null,
-            RefItemCode = reqTxRec!.Value.RefItemCode?.Trim().ToUpper() ?? null,
-            RefMarketId = reqTxRec!.Value.RefMarketId?.Trim() ?? null,
-            TxDesc = reqTxRec!.Value.TxDesc?.Trim() ?? null,
+            PortfolioId = reqTx.PortfolioId,
+            TxType = reqTx.TxType,
+            TxTime = reqTx.TxTime,
+            TxValue = reqTx.TxValue,
+            RefTxId = reqTx.RefTxId ?? null,
+            RefItemType = reqTx.RefItemType?.Trim().ToUpper() ?? null,
+            RefItemCode = reqTx.RefItemCode?.Trim().ToUpper() ?? null,
+            RefMarketId = reqTx.RefMarketId?.Trim() ?? null,
+            TxDesc = reqTx.TxDesc?.Trim() ?? null,
         };
         var result = await PortfolioRepository.CreateTxSettlementAsync(rec);
-        if (result == null)
+        if (result is null)
         {
             return ResponseNoData(500, "Failed to create settlement record.");
         }
@@ -138,52 +145,53 @@ public partial class PortfolioController
     public async ValueTask<ActionResult<ApiResp<TxBuySellResp>>> UpdateMyPortfolioTxSettlement([FromRoute] string id, [FromRoute] string txid, [FromBody] CreateOrUpdateTxSettlementReq req)
     {
         var (authErrorResult, currentUser) = await VerifyAuthTokenAndCurrentUser();
-        if (authErrorResult != null)
+        if (authErrorResult is not null)
         {
             // current auth token and signed-in user should all be valid
             return authErrorResult;
         }
 
-        var existingRec = await PortfolioRepository.GetTxSettlementByIdAsync(txid);
-        if (existingRec == null)
+        var existingTx = await PortfolioRepository.GetTxSettlementByIdAsync(txid);
+        if (existingTx is null)
         {
             return ResponseNoData(404, "Settlement record not found.");
         }
-        var (reqRec, validationResult) = ValidateTxSettlement(req, existingRec);
-        if (validationResult != null)
+        var (_tx, validationResult) = SanitizeTxSettlement(req, existingTx);
+        if (validationResult is not null)
         {
             return validationResult;
         }
+        var reqTx = _tx!.Value;
 
-        // validate portfolio, must be current user's portfolio
+        // validate portfolio, must be current user's portfolio (owner)
         var existingPortfolio = await GetPortfolioIfOwnedByUser(currentUser, id);
-        if (!(existingPortfolio?.Id.Equals(req.PortfolioId, StringComparison.OrdinalIgnoreCase) ?? false))
+        if (!(existingPortfolio?.Id.Equals(reqTx.PortfolioId, StringComparison.OrdinalIgnoreCase) ?? false))
         {
-            return ResponseNoData(400, "Portfolio not found or record does not belong to the portfolio.");
+            return ResponseNoData(400, "Portfolio not found or not accessible.");
         }
 
-        if (TxSettlementEntity.ImmutableStatuses.Contains(existingRec.Status?.ToUpper() ?? string.Empty))
+        if (TxSettlementEntity.ImmutableStatuses.Contains(existingTx.Status?.ToUpper() ?? string.Empty))
         {
             // for immutable settlement records, only notes/description can be updated
-            existingRec.TxDesc = reqRec!.Value.TxDesc?.Trim() ?? null;
+            existingTx.TxDesc = reqTx.TxDesc?.Trim() ?? null;
         }
         else
         {
-            existingRec.TxType = reqRec!.Value.TxType;
-            existingRec.TxTime = reqRec!.Value.TxTime == default ? DateTimeOffset.UtcNow : reqRec!.Value.TxTime;
-            existingRec.TxValue = reqRec!.Value.TxValue;
-            existingRec.RefTxId = reqRec!.Value.RefTxId ?? null;
-            existingRec.RefItemType = reqRec!.Value.RefItemType?.Trim().ToUpper() ?? null;
-            existingRec.RefItemCode = reqRec!.Value.RefItemCode?.Trim().ToUpper() ?? null;
-            existingRec.RefMarketId = reqRec!.Value.RefMarketId?.Trim() ?? null;
-            existingRec.TxDesc = reqRec!.Value.TxDesc?.Trim() ?? null;
+            existingTx.TxType = reqTx.TxType;
+            existingTx.TxTime = reqTx.TxTime == default ? DateTimeOffset.UtcNow : reqTx.TxTime;
+            existingTx.TxValue = reqTx.TxValue;
+            existingTx.RefTxId = reqTx.RefTxId ?? null;
+            existingTx.RefItemType = reqTx.RefItemType?.Trim().ToUpper() ?? null;
+            existingTx.RefItemCode = reqTx.RefItemCode?.Trim().ToUpper() ?? null;
+            existingTx.RefMarketId = reqTx.RefMarketId?.Trim() ?? null;
+            existingTx.TxDesc = reqTx.TxDesc?.Trim() ?? null;
         }
-        existingRec = await PortfolioRepository.UpdateTxSettlementAsync(existingRec);
-        if (existingRec == null)
+        existingTx = await PortfolioRepository.UpdateTxSettlementAsync(existingTx);
+        if (existingTx is null)
         {
             return ResponseNoData(500, "Failed to update settlement record.");
         }
-        return ResponseOk(TxSettlementResp.BuildFrom(existingRec));
+        return ResponseOk(TxSettlementResp.BuildFrom(existingTx));
     }
 
     /// <summary>
@@ -197,37 +205,37 @@ public partial class PortfolioController
     public async ValueTask<ActionResult<ApiResp<TxSettlementResp>>> DeleteMyPortfolioTxSettlement([FromRoute] string id, [FromRoute] string txid)
     {
         var (authErrorResult, currentUser) = await VerifyAuthTokenAndCurrentUser();
-        if (authErrorResult != null)
+        if (authErrorResult is not null)
         {
             // current auth token and signed-in user should all be valid
             return authErrorResult;
         }
 
-        var existingRec = await PortfolioRepository.GetTxSettlementByIdAsync(txid);
-        if (existingRec == null)
+        var existingTx = await PortfolioRepository.GetTxSettlementByIdAsync(txid);
+        if (existingTx is null)
         {
             return ResponseNoData(404, "Settlement record not found.");
         }
 
-        // validate portfolio, must be current user's portfolio
+        // validate portfolio, must be current user's portfolio (owner)
         var existingPortfolio = await GetPortfolioIfOwnedByUser(currentUser, id);
-        if (!(existingPortfolio?.Id.Equals(existingRec.PortfolioId, StringComparison.OrdinalIgnoreCase) ?? false))
+        if (!(existingPortfolio?.Id.Equals(existingTx.PortfolioId, StringComparison.OrdinalIgnoreCase) ?? false))
         {
-            return ResponseNoData(400, "Portfolio not found or record does not belong to the portfolio.");
+            return ResponseNoData(400, "Portfolio not found or not accessible.");
         }
 
-        if (TxSettlementEntity.ImmutableStatuses.Contains(existingRec.Status.ToUpper()))
+        if (TxSettlementEntity.ImmutableStatuses.Contains(existingTx.Status.ToUpper()))
         {
-            return ResponseNoData(400, $"Settlement record is in status '{existingRec.Status}' and cannot be deleted.");
+            return ResponseNoData(400, $"Settlement record is in status '{existingTx.Status}' and cannot be deleted.");
         }
         else
         {
-            var result = await PortfolioRepository.DeleteTxSettlementAsync(existingRec);
+            var result = await PortfolioRepository.DeleteTxSettlementAsync(existingTx);
             if (!result)
             {
                 return ResponseNoData(500, "Failed to delete settlement record.");
             }
-            return ResponseOk(TxSettlementResp.BuildFrom(existingRec));
+            return ResponseOk(TxSettlementResp.BuildFrom(existingTx));
         }
     }
 
@@ -240,7 +248,7 @@ public partial class PortfolioController
     public async Task<ActionResult<ApiResp<PnlSummaryResp>>> GetMyPortfolioPnl([FromRoute] string id)
     {
         var (authErrorResult, currentUser) = await VerifyAuthTokenAndCurrentUser();
-        if (authErrorResult != null)
+        if (authErrorResult is not null)
         {
             // current auth token and signed-in user should all be valid
             return authErrorResult;
@@ -248,7 +256,7 @@ public partial class PortfolioController
 
         // validate portfolio, must be current user's portfolio
         var existingPortfolio = await GetPortfolioIfAccessible(currentUser, id);
-        if (existingPortfolio == null)
+        if (existingPortfolio is null)
         {
             return ResponseNoData(404, "Portfolio not found or not accessible.");
         }

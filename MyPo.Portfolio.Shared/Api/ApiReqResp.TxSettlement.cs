@@ -5,6 +5,8 @@ namespace MyPo.Portfolio.Shared.Api;
 
 public struct CreateOrUpdateTxSettlementReq
 {
+    public readonly CreateOrUpdateTxSettlementReq Clone => (CreateOrUpdateTxSettlementReq)this.MemberwiseClone();
+
     [JsonPropertyName("id"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Id { get; set; }
 

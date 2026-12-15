@@ -6,6 +6,8 @@ namespace MyPo.Portfolio.Shared.Api;
 
 public struct CreateOrUpdateTxBuySellReq
 {
+    public readonly CreateOrUpdateTxBuySellReq Clone => (CreateOrUpdateTxBuySellReq)this.MemberwiseClone();
+
     [JsonPropertyName("id"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Id { get; set; }
     [JsonPropertyName("portfolio_id")]
